@@ -1,45 +1,66 @@
 # Farmer’s Pride International (FPI)
 
-Independent Botswana agricultural platform. The repository contains a mobile-first website and installable PWA shell.
+Independent mobile-first agriculture and market-access platform for Farmer’s Pride International in Botswana.
 
-## Current stage
-- FPI information, moringa learning, farmer and customer enquiry sections.
-- Product/market-access showcase; enquiries only, not a live inventory or checkout.
-- PWA manifest, service worker and SVG app icon.
-- Supabase schema prepared, but no live database credentials are configured.
+## Included in this repository
+- Public FPI app: \`index.html\` — home, moringa learning, product showcase, workshops, farmer information and enquiries.
+- Team dashboard: \`admin.html\` — Supabase sign-in, admin/staff permissions, farmer and enquiry records, search, status changes and CSV export.
+- Database: \`supabase-schema.sql\` and \`supabase-stage2.sql\`.
+- Public client settings: \`config.js\` — Supabase URL and anon/public key placeholders only.
+- Installable PWA shell: manifest, service worker and SVG icon.
+- Android packaging foundation: Capacitor configuration, npm scripts and web asset build script.
 
-## Not ready for commercial launch
-Live payment/checkout, staff login and admin dashboard, live Supabase connection, email notifications, spam protection, verified stock/prices/photos and final business-contact checks remain outstanding. Do not accept payments or promise orders through this demo yet.
+## Important: not yet production-ready
+The enquiry forms now submit to the Supabase \`enquiries\` table when configured. They do not work until the database migrations are run and \`config.js\` contains the correct project URL and anon/public key. A successful form submission means the record was saved; email or WhatsApp notifications are not configured.
 
-## Publish with GitHub Pages
-1. Open repository Settings > Pages.
-2. Under Build and deployment, choose Deploy from a branch.
-3. Select branch main and folder /(root), then Save.
-4. Wait for GitHub Pages to show the published URL. It should be https://nobodyuser0809-ux.github.io/farmers-pride-international/
-5. Open the HTTPS site in Android Chrome and choose Install app from the browser menu.
+The product catalogue, workshop dates, prices, stock, payment choices and batch example are illustrative. Checkout is not connected and must not be used to collect payments. FPI must verify product data, operational details, claims, image rights and its privacy policy before public launch.
 
-## Supabase setup (before collecting submissions)
+## Publish the PWA with GitHub Pages
+1. Open repository **Settings → Pages**.
+2. Under Build and deployment, select **Deploy from a branch**.
+3. Select branch **main** and folder **/(root)**, then save.
+4. Wait until GitHub Pages confirms the published HTTPS URL.
+5. Open that URL in Android Chrome and use **Install app** from the browser menu.
+
+Do not assume the site is live until the Pages settings show a successful deployment.
+
+## Configure Supabase
 1. Create a Supabase project.
-2. Run supabase-schema.sql in the Supabase SQL Editor.
-3. Create a staff user and add that user's UUID to public.admins.
-4. Add the Supabase project URL and anon public key to the CFG object in index.html.
-5. Test farmer registration and enquiries. Never put a service_role key in browser code.
+2. Run \`supabase-schema.sql\` in the Supabase SQL Editor.
+3. Run \`supabase-stage2.sql\` after the first schema succeeds.
+4. In Supabase Authentication, create the authorised team accounts. Disable public sign-ups for the team portal.
+5. Copy each team member's Auth user UUID and assign a role in the SQL Editor:
+   \`\`\`sql
+   insert into public.user_roles(user_id, role) values ('AUTH-USER-UUID','admin');
+   insert into public.user_roles(user_id, role) values ('AUTH-USER-UUID','staff');
+   \`\`\`
+   Run only the appropriate statement for each user; do not assign both roles unless intended.
+6. Put the Supabase project URL and anon/public key into \`config.js\`.
+7. Never put a Supabase \`service_role\` key in browser code, GitHub Pages, or the Android app.
+8. Test both forms, sign-in, staff status updates and admin-only deletion with separate test accounts before launch.
 
-## Launch checks
-Confirm official FPI phone numbers and email, product availability, prices, product photos and usage claims, shipping terms, regulatory statements and image permissions. No website is completely hack-proof; keep dependencies and access rules reviewed.
+## Android build foundation
+This repository now includes Capacitor scaffolding. On a computer with a supported Node.js version, npm and Android Studio/Android SDK installed:
 
+\`\`\`bash
+npm install
+npm run build
+npm run android:add
+npm run android:sync
+npm run android:open
+\`\`\`
 
-## Stage 2 administration (in progress)
-- `admin.html` is the protected staff/admin portal (Supabase Auth).
-- `config.js` contains placeholders for the Supabase project URL and anon/public key only.
-- `supabase-stage2.sql` adds separate admin/staff roles, staff read access, status-only staff updates through database functions, and admin-only deletion/full edits.
-- Run `supabase-schema.sql` first, then `supabase-stage2.sql`.
-- Create team accounts in Supabase Authentication, then manually assign roles in the SQL Editor using the user's Auth UUID:
-  `insert into public.user_roles(user_id, role) values ('AUTH-USER-UUID','admin');`
-  or role `staff`. Do not let users register their own team accounts.
-- Add the project URL and anon/public key to `config.js`. Never use the service_role key in browser or Android app code.
-- Open `/admin.html` to sign in. Staff can search/filter, update statuses and export CSV. Only admins can delete records.
-- The dashboard is not production-connected until the SQL migration has been run and the project configuration and accounts have been set up.
+Then build and sign the Android app in Android Studio. A release APK/AAB and signing key have **not** been generated here. Keep the signing key private and backed up. Test the signed build on a real Android device before distribution.
 
-## App delivery
-The current repository is an installable Progressive Web App (PWA) foundation. It can be installed from Android Chrome after HTTPS deployment. A signed Android APK/AAB still requires packaging and signing (for example with Capacitor and Android build tooling); that is a separate release step and is not created by GitHub Pages alone.
+The \`npm run build\` script copies the current public app, admin page, configuration and PWA assets into \`www/\` for Capacitor. The generated \`www/\` directory is intentionally ignored by Git.
+
+## Security and launch checks
+- The database role policies are intended to keep staff from deleting records or editing unrestricted fields; admins have broader access.
+- The admin portal uses Supabase Auth. Use unique staff accounts and strong passwords.
+- The dashboard currently loads up to 500 rows per table; pagination and audit logging are future hardening work.
+- Add spam protection/rate limiting and configure notification delivery before launch.
+- Publish an FPI-approved full privacy policy and confirm retention/deletion procedures.
+- No software can be guaranteed “hack-proof”; security requires testing, monitoring and maintenance.
+
+## Current delivery status
+The source changes are committed to GitHub. The live Supabase project, production data, public Pages deployment, final app signing and actual Android APK/AAB still require setup and testing.
