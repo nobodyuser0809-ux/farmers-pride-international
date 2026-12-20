@@ -97,6 +97,8 @@ input,select,textarea{border-radius:12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
 <body>
 <header><span class="brand">Farmer’s Pride</span><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></header>
@@ -291,5 +293,6 @@ $("#ci").onkeydown=e=>{if(e.key=="Enter")ask()};
 addEventListener("hashchange",route);addEventListener("keydown",e=>{if(e.key=="Escape")closeS()});sent("#bf","#bo");sent("#mf","#mo");
 shop();cal();save();route();
 </script>
+<script>if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
 </body>
 </html>
