@@ -51,30 +51,51 @@ for select to authenticated using (public.fpi_has_role('staff'));
 create policy "staff and admins read enquiries" on public.enquiries
 for select to authenticated using (public.fpi_has_role('staff'));
 
--- Staff can change only the status column; admins may update all columns.
+-- All direct client updates are blocked. Status changes go through narrowly
+-- scoped SECURITY DEFINER functions so staff cannot modify other columns.
 revoke update on public.farmers from anon, authenticated;
 revoke update on public.enquiries from anon, authenticated;
-grant update(status) on public.farmers to authenticated;
-grant update(status) on public.enquiries to authenticated;
 
-create policy "staff update farmer status" on public.farmers
-for update to authenticated
-using (public.fpi_has_role('staff'))
-with check (public.fpi_has_role('staff'));
-create policy "staff update enquiry status" on public.enquiries
-for update to authenticated
-using (public.fpi_has_role('staff'))
-with check (public.fpi_has_role('staff'));
+create or replace function public.fpi_set_farmer_status(record_id uuid, new_status text)
+returns void language plpgsql security definer set search_path = ''
+as $
+begin
+  if not public.fpi_has_role('staff') then
+    raise exception 'Not authorized';
+  end if;
+  if new_status not in ('new','contacted','closed') then
+    raise exception 'Invalid status';
+  end if;
+  update public.farmers set status = new_status where id = record_id;
+  if not found then raise exception 'Record not found'; end if;
+end;
+$;
+
+create or replace function public.fpi_set_enquiry_status(record_id uuid, new_status text)
+returns void language plpgsql security definer set search_path = ''
+as $
+begin
+  if not public.fpi_has_role('staff') then
+    raise exception 'Not authorized';
+  end if;
+  if new_status not in ('new','contacted','closed') then
+    raise exception 'Invalid status';
+  end if;
+  update public.enquiries set status = new_status where id = record_id;
+  if not found then raise exception 'Record not found'; end if;
+end;
+$;
+
+revoke all on function public.fpi_set_farmer_status(uuid,text) from public;
+revoke all on function public.fpi_set_enquiry_status(uuid,text) from public;
+grant execute on function public.fpi_set_farmer_status(uuid,text) to authenticated;
+grant execute on function public.fpi_set_enquiry_status(uuid,text) to authenticated;
 
 -- Admin-only deletion. No staff delete access.
 create policy "admins delete farmers" on public.farmers
 for delete to authenticated using (public.fpi_has_role('admin'));
 create policy "admins delete enquiries" on public.enquiries
 for delete to authenticated using (public.fpi_has_role('admin'));
-
--- Admins receive full update rights (column grants plus RLS).
-grant update on public.farmers to authenticated;
-grant update on public.enquiries to authenticated;
 
 -- Bootstrap roles only after creating Auth users. Replace UUID values:
 -- insert into public.user_roles(user_id, role) values ('ADMIN-AUTH-USER-UUID','admin');
