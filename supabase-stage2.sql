@@ -20,9 +20,9 @@ as $$
     where ur.user_id = (select auth.uid())
       and (ur.role = required_role or (required_role = 'staff' and ur.role = 'admin'))
   )
-  or (required_role = 'admin' and exists (
+  or exists (
     select 1 from public.admins a where a.user_id = (select auth.uid())
-  ));
+  );
 $$;
 
 revoke all on function public.fpi_has_role(text) from public;
