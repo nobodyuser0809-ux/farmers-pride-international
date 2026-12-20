@@ -58,7 +58,7 @@ revoke update on public.enquiries from anon, authenticated;
 
 create or replace function public.fpi_set_farmer_status(record_id uuid, new_status text)
 returns void language plpgsql security definer set search_path = ''
-as $
+  as $$
 begin
   if not public.fpi_has_role('staff') then
     raise exception 'Not authorized';
@@ -69,11 +69,11 @@ begin
   update public.farmers set status = new_status where id = record_id;
   if not found then raise exception 'Record not found'; end if;
 end;
-$;
+$$;
 
 create or replace function public.fpi_set_enquiry_status(record_id uuid, new_status text)
 returns void language plpgsql security definer set search_path = ''
-as $
+  as $$
 begin
   if not public.fpi_has_role('staff') then
     raise exception 'Not authorized';
@@ -84,7 +84,7 @@ begin
   update public.enquiries set status = new_status where id = record_id;
   if not found then raise exception 'Record not found'; end if;
 end;
-$;
+$$;
 
 revoke all on function public.fpi_set_farmer_status(uuid,text) from public;
 revoke all on function public.fpi_set_enquiry_status(uuid,text) from public;
