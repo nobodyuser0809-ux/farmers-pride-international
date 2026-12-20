@@ -101,3 +101,19 @@ for delete to authenticated using (public.fpi_has_role('admin'));
 -- insert into public.user_roles(user_id, role) values ('ADMIN-AUTH-USER-UUID','admin');
 -- insert into public.user_roles(user_id, role) values ('STAFF-AUTH-USER-UUID','staff');
 -- Keep public sign-ups disabled in Supabase Auth for the staff/admin portal.
+
+
+-- Existing admins retain full record-edit capability; staff have no direct
+-- UPDATE policy and must use the status-only RPC functions above.
+grant update on public.farmers to authenticated;
+grant update on public.enquiries to authenticated;
+drop policy if exists "admins update farmers stage2" on public.farmers;
+drop policy if exists "admins update enquiries stage2" on public.enquiries;
+create policy "admins update farmers stage2" on public.farmers
+for update to authenticated
+using (public.fpi_has_role('admin'))
+with check (public.fpi_has_role('admin'));
+create policy "admins update enquiries stage2" on public.enquiries
+for update to authenticated
+using (public.fpi_has_role('admin'))
+with check (public.fpi_has_role('admin'));
