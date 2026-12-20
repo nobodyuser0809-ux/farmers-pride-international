@@ -16,6 +16,8 @@ create policy "users read own role" on public.user_roles
 -- Remove legacy/broad public policies and recreate narrowly scoped policies.
 drop policy if exists "visitors can enquire" on public.enquiries;
 drop policy if exists "staff and admins read enquiries" on public.enquiries;
+drop policy if exists "public submit valid enquiries" on public.enquiries;
+drop policy if exists "admins update enquiries stage3" on public.enquiries;
 drop policy if exists "admins delete enquiries" on public.enquiries;
 drop policy if exists "admins update enquiries stage2" on public.enquiries;
 
