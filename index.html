@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Farmer’s Pride International | Moringa & Farmer Hub</title>
-<meta name="description" content="Farmer’s Pride International — agriculture systems integration, RUAIPP, Agriculture-Based Clusters, moringa education and farmer commerce in Botswana.">
+<title>Farmer’s Pride International | Agriculture & Product Marketplace</title>
+<meta name="description" content="Farmer’s Pride International — Botswana agriculture, RUAIPP, farmer development, botanical products and market access.">
 <meta name="claude:search" content="Mobile-first independent platform for Farmer’s Pride International in Botswana. Official FPI information, RUAIPP, Agriculture-Based Clusters, moringa learning, marketplace demo, farmer hub, workshops, wholesale enquiries and support. Demo only; no live payments or orders.">
 <style>
 :root{--bg:#f0f6ec;--card:#fff;--ink:#14301c;--mute:#566b5a;--g:#2e7d32;--on:#fff;--g2:#dcebd6;--sand:#d9a441;--line:#d5e2cf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -122,8 +122,8 @@ input,select,textarea{border-radius:12px}
 <p class="m">Demo app: products, prices, dates and payments are illustrative until FPI confirms them.</p>
 </section>
 
-<section class="view" id="shop"><h2>Shop</h2><p class="status-note">Sample catalogue only — products, images, prices, stock and order fulfilment have not yet been verified by FPI. Contact FPI for current availability.</p><div class="chips" id="cats"></div><div class="grid" id="grid"></div>
-<div class="card" style="margin-top:12px"><h3>Buying in bulk?</h3><p class="m">Pharmacies, spas, hotels and exporters can ask for samples, wholesale prices and freight quotes.</p><a class="btn alt" href="#business">Wholesale &amp; samples</a></div></section>
+<section class="view" id="shop"><h2>FPI Products &amp; Market Access</h2><p class="m">Explore the crops and value-added product streams featured in FPI’s official market-access and moringa information. Product formats, specifications, certification, minimum quantities, prices and current availability must be confirmed directly with FPI.</p><p class="status-note">This is a product showcase and enquiry catalogue, not a live inventory or checkout. Images are illustrative unless confirmed by FPI.</p><div class="chips" id="cats"></div><div class="grid" id="grid"></div>
+<div class="card" style="margin-top:12px"><h3>Wholesale, samples &amp; export enquiries</h3><p class="m">Retailers, manufacturers, pharmacies, food and beverage businesses, cosmetic brands and international buyers can contact FPI for specifications, samples, pricing and supply discussions.</p><a class="btn alt" href="#business">Request a quotation</a></div><p class="m">See FPI’s <a href="https://www.farmersprideinternational.org/market-access" target="_blank" rel="noopener">official Market Access catalogue ↗</a> and <a href="https://www.farmersprideinternational.org/moringa" target="_blank" rel="noopener">Moringa value-chain overview ↗</a>.</p></section>
 
 <section class="view" id="learn"><h2>All about moringa</h2><div class="card"><h3>Moringa within FPI’s agriculture model</h3><p class="m">FPI identifies Moringa oleifera as an anchor crop within its RUAIPP and Agriculture-Based Clusters approach. The wider model links cultivation with farmer training, aggregation, processing, quality assurance and market access. Read FPI’s <a href="https://www.farmersprideinternational.org/moringa" target="_blank" rel="noopener">official moringa overview ↗</a>.</p></div>
 <div class="chips" id="lt"><button class="chip on" onclick="tab(0)">Life cycle</button><button class="chip" onclick="tab(1)">Diseases &amp; pests</button><button class="chip" onclick="tab(2)">Benefits</button></div>
@@ -199,13 +199,15 @@ const FPI={phone:"+26773486149",wa:"",email:"info@farmerspride-int.org"};
 const SUB=0;
 const SHIP=[["Delivery to be confirmed with FPI",0]];
 const PRODUCTS=[
-{id:"p1",img:"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",n:"Moringa Leaf Powder 100 g",c:"Supplements",e:"🌿",p:85,d:"Dried, milled leaves.",u:"Stir ½–1 teaspoon into a smoothie, porridge or soup once a day."},
-{id:"p2",img:"https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=800&q=80",n:"Moringa Capsules (60)",c:"Supplements",e:"💊",p:140,d:"Leaf powder capsules.",u:"Take as directed on the pack, with food."},
-{id:"p3",img:"https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80",n:"Moringa Herbal Tea (20 bags)",c:"Teas",e:"🍵",p:55,d:"Mild, grassy tea.",u:"Steep one bag in hot water for 5 minutes. Add honey or lemon."},
-{id:"p4",img:"https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80",n:"Moringa Seed Oil 50 ml",c:"Skincare",e:"🧴",p:160,d:"Cold-pressed oil.",u:"Massage 2–3 drops into clean skin or hair ends. Patch-test first."},
-{id:"p5",img:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=80",n:"Moringa Soap Bar",c:"Skincare",e:"🧼",p:40,d:"Gentle daily soap.",u:"Lather with water and rinse. Keep dry between uses."},
-{id:"p6",img:"https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=800&q=80",n:"Moringa Body Lotion 200 ml",c:"Skincare",e:"🧴",p:95,d:"Light daily moisturiser.",u:"Apply to clean, dry skin after bathing."},
-{id:"p7",img:"https://images.unsplash.com/photo-1571748982800-fa51082c2224?auto=format&fit=crop&w=800&q=80",n:"Fortified Moringa Porridge 500 g",c:"Nutrition",e:"🥣",p:70,d:"Ready-to-cook porridge mix.",u:"Cook with water or milk as directed on the pack."}];
+{id:"p1",img:"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",n:"Moringa Leaf & Powder",c:"Moringa",e:"🌿",d:"Moringa leaves and milled leaf powder for food, nutrition and botanical ingredient markets.",u:"Ask FPI about available grades, processing, packaging, specifications and supply volumes."},
+{id:"p2",img:"https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80",n:"Moringa Seed Oil (Ben Oil)",c:"Moringa",e:"🫒",d:"Moringa seed oil for cosmetic, skincare and other suitable industrial applications.",u:"Request current product specifications, sample availability and buyer requirements from FPI."},
+{id:"p3",img:"https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80",n:"Moringa Tea",c:"Moringa",e:"🍵",d:"Dried moringa leaf and tea-cut formats for herbal tea and beverage markets.",u:"Ask FPI about tea-cut material, blends, packaging and supply options."},
+{id:"p4",img:"https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=800&q=80",n:"Moringa Capsules & Nutraceuticals",c:"Moringa",e:"💊",d:"Capsule and nutraceutical product streams identified in FPI’s moringa value-addition information.",u:"Product status, formulation, regulatory documentation and availability must be confirmed with FPI."},
+{id:"p5",img:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=80",n:"Moringa Cosmetics & Skincare",c:"Personal care",e:"🧴",d:"Moringa-based cosmetic, skincare oil, hair and personal-care product streams.",u:"Contact FPI for confirmed products, ingredient details, packaging and commercial terms."},
+{id:"p6",img:"https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=800&q=80",n:"Moringa Animal Feed",c:"Agricultural inputs",e:"🐄",d:"Moringa animal-feed meal, pellets and concentrate are among the value-chain outputs described by FPI.",u:"Ask about feed formats, nutritional specifications, production status and bulk supply."},
+{id:"p7",img:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",n:"Seed Cake & Organic Fertiliser",c:"Agricultural inputs",e:"🌱",d:"Moringa seed cake and fertiliser-related outputs for agricultural value chains.",u:"Request technical details, intended use, quality specifications and availability."},
+{id:"p8",img:"https://images.unsplash.com/photo-1499529112087-3cb3b73fd4c6?auto=format&fit=crop&w=800&q=80",n:"Botanical & High-Value Crops",c:"Botanical crops",e:"🌾",d:"FPI’s wider market-access portfolio includes botanicals, indigenous crops, spices, aromatics and horticultural crops.",u:"Ask FPI about the specific crop, origin, form, quality requirements and buyer volumes."}
+];
 const WS=[
 {id:"w1",n:"Moringa Farming Basics",d:"2027-01-16",t:"09:00–13:00",v:"Mmopane",p:250},
 {id:"w2",n:"Pests, Diseases & Soil Health",d:"2027-02-06",t:"09:00–13:00",v:"Kgatleng cluster",p:250},
@@ -227,15 +229,16 @@ const FPI_GUIDE={reply(t){t=t.toLowerCase();const k=KB.find(k=>k[0].test(t));ret
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>"P"+n.toFixed(2),esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const item=id=>[...PRODUCTS,...WS].find(x=>x.id==id);
+const item=id=>WS.find(x=>x.id==id);
 let cart=[],cat="All";
 try{cart=JSON.parse(localStorage.getItem("fpi-cart")||"[]").filter(x=>item(x.id))}catch(e){}
 function save(){try{localStorage.setItem("fpi-cart",JSON.stringify(cart))}catch(e){}$("#cc").textContent=cart.reduce((a,x)=>a+x.q,0)}
-function add(id){const x=cart.find(c=>c.id==id);x?x.q++:cart.push({id,q:1});save()}
+function add(id){const x=cart.find(c=>c.id==id);if(!item(id))return;x?x.q++:cart.push({id,q:1});save()}
 
 function shop(){const cs=["All",...new Set(PRODUCTS.map(p=>p.c))];
 $("#cats").innerHTML=cs.map(c=>`<button class="chip${c==cat?" on":""}" onclick="cat='${c}';shop()">${c}</button>`).join("");
-$("#grid").innerHTML=PRODUCTS.filter(p=>cat=="All"||p.c==cat).map(p=>`<div class="card"><img class="product-photo" src="${p.img}" alt="${esc(p.n)}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80'"><div class="product-body"><h3>${p.n}</h3><p class="m">${p.d}</p><details><summary>How to use</summary><p class="m">${p.u}</p></details><div class="row"><b>${fmt(p.p)}</b><button class="btn" onclick="add('${p.id}')">Add to cart</button></div></div></div>`).join("")}
+$("#grid").innerHTML=PRODUCTS.filter(p=>cat=="All"||p.c==cat).map(p=>`<div class="card"><img class="product-photo" src="${p.img}" alt="${esc(p.n)} — illustrative image" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80'"><div class="product-body"><h3>${p.n}</h3><p class="m">${p.d}</p><details><summary>Product details</summary><p class="m">${p.u}</p></details><div class="row"><span class="m">Availability on request</span><button class="btn" onclick="requestProduct('${p.id}')">Enquire</button></div></div></div>`).join("")}
+function requestProduct(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;const subject=encodeURIComponent("FPI product enquiry: "+p.n);const body=encodeURIComponent("Hello Farmer’s Pride International,\n\nI am interested in: "+p.n+".\nPlease share current availability, product specifications, packaging options, minimum order quantities, pricing and delivery/export terms.\n\nThank you.");location.href="mailto:"+FPI.email+"?subject="+subject+"&body="+body;}
 
 let cur=new Date((WS.find(w=>w.d>=new Date().toISOString().slice(0,10))||WS[0]).d+"T00:00");cur.setDate(1);
 function mon(n){cur.setMonth(cur.getMonth()+n);cal()}
@@ -252,10 +255,10 @@ function closeS(){$$(".sheet").forEach(s=>s.classList.remove("on"))}
 function qty(id,n){const x=cart.find(c=>c.id==id);x.q+=n;if(x.q<1)cart=cart.filter(c=>c!=x);save();items()}
 function items(){
 $("#items").innerHTML=cart.length?cart.map(x=>{const i=item(x.id);return `<div class="row" style="padding:6px 0"><span style="flex:1">${i.n}<br><span class="m">${fmt(i.p)} each</span></span><button class="q" onclick="qty('${i.id}',-1)" aria-label="Fewer">−</button><b>${x.q}</b><button class="q" onclick="qty('${i.id}',1)" aria-label="More">+</button></div>`}).join(""):`<p class="m">Your cart is empty. Add products from Shop or book a workshop.</p>`;
-$("#opts").hidden=!cart.some(x=>x.id[0]=="p");tot()}
-function tot(){let p=0,w=0;cart.forEach(x=>{const i=item(x.id);i.id[0]=="p"?p+=i.p*x.q:w+=i.p*x.q});
+$("#opts").hidden=true;tot()}
+function tot(){let p=0,w=0;cart.forEach(x=>{const i=item(x.id);if(i)w+=i.p*x.q});
 const d=0,shipIndex=0,s=0,t=p+w;
-$("#tt").innerHTML=`<div class="card">`+(p?`<div class="row"><span>Products</span><span>${fmt(p)}</span></div>`:"")+(w?`<div class="row"><span>Workshops</span><span>${fmt(w)}</span></div>`:"")+(d?`<div class="row"><span>Auto-refill discount</span><span>−${fmt(d)}</span></div>`:"")+(p?`<div class="row"><span>Delivery</span><span>${s?fmt(s):"Free"}</span></div>`:"")+`<div class="row"><b>Total</b><b>${fmt(t)}</b></div></div>`;return t}
+$("#tt").innerHTML=`<div class="card">`+(p?`<div class="row"><span>Products</span><span>${fmt(p)}</span></div>`:"")+(w?`<div class="row"><span>Workshops</span><span>${fmt(w)}</span></div>`:"")+(d?`<div class="row"><span>Auto-refill discount</span><span>−${fmt(d)}</span></div>`:"")+`<div class="row"><b>Total</b><b>${fmt(t)}</b></div></div>`;return t}
 function place(){const nm=$("#nm").value.trim(),ph=$("#ph").value.trim(),selected=$("input[name=pm]:checked"),pm=selected?selected.value:"Payment preference not selected",e=$("#err");
 if(!cart.length)return e.textContent="Your cart is empty.";
 if(!nm||!ph)return e.textContent="Enter your name and phone so we can confirm your order.";
@@ -278,7 +281,7 @@ function sent(f,o){$(f).onsubmit=e=>{e.preventDefault();e.target.reset();$(o).te
 const V=["home","shop","learn","workshops","help","business","farmers"],NAV={business:"shop",farmers:"home"};
 function route(){const h=location.hash.slice(1),v=V.includes(h)?h:"home";$$(".view").forEach(e=>e.classList.toggle("on",e.id==v));$$("nav a").forEach(a=>{const on=a.getAttribute("href")=="#"+(NAV[v]||v);a.classList.toggle("on",on);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});scrollTo(0,0)}
 
-$("#call").href="tel:"+FPI.phone.replace(/[^+\d]/g,"");$("#wa").href="https://wa.me/"+FPI.wa;$("#mail").href="mailto:"+FPI.email;const live=!/X|your-domain/.test(FPI.phone+FPI.email);$("#wa").hidden=!FPI.wa;$("#call").hidden=$("#mail").hidden=!live;$("#num").textContent=live?"Helpline: "+FPI.phone:"Official FPI contact number and email are displayed above.";
+$("#call").href="tel:"+FPI.phone.replace(/[^+\d]/g,"");$("#wa").href="https://wa.me/"+FPI.wa;$("#mail").href="mailto:"+FPI.email;const live=true;$("#wa").hidden=!FPI.wa;$("#call").hidden=$("#mail").hidden=!live;$("#num").textContent=live?"Helpline: "+FPI.phone:"Official FPI contact number and email are displayed above.";
 $("#sp").textContent=Math.round(SUB*100);
 $("#ship").innerHTML=SHIP.map((s,i)=>`<option value="${i}">${s[0]}, ${s[1]?fmt(s[1]):"Free"}</option>`).join("");
 const pay=(a,id)=>$(id).innerHTML=a.map(n=>`<label><input type="radio" name="pm" value="${n}">${n}</label>`).join("");
