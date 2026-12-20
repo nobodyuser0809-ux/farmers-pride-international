@@ -293,15 +293,15 @@ function sent(f,o){
   const vals=fields.map(x=>x.value.trim());
   let payload;
   if(f==="#mf"){
-   const contact=vals[1],isEmail=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contact);
-   const phone=contact.replace(/[^+\\d]/g,"");
-   if(!isEmail&&phone.replace(/\\D/g,"").length<7){out.textContent="Enter a valid email address or phone number.";return}
+   const contact=vals[1],isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+   const phone=contact.replace(/[^+\d]/g,"");
+   if(!isEmail&&phone.replace(/\D/g,"").length<7){out.textContent="Enter a valid email address or phone number.";return}
    payload={kind:"support",name:vals[0],email:isEmail?contact:null,phone:isEmail?null:phone,message:vals[3],extra:{topic:vals[2]},consent:true};
   }else{
-   const contact=vals[2],isEmail=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contact);
-   const phone=contact.replace(/[^+\\d]/g,"");
-   if(!isEmail&&phone.replace(/\\D/g,"").length<7){out.textContent="Enter a valid email address or phone number.";return}
-   payload={kind:"trade",name:vals[1],email:isEmail?contact:null,phone:isEmail?null:phone,message:"Business: "+vals[0]+"\\nNeed: "+vals[3]+"\\nInterested in: "+vals[4],extra:{business_name:vals[0],need:vals[3],products:vals[4]},consent:true};
+   const contact=vals[2],isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+   const phone=contact.replace(/[^+\d]/g,"");
+   if(!isEmail&&phone.replace(/\D/g,"").length<7){out.textContent="Enter a valid email address or phone number.";return}
+   payload={kind:"trade",name:vals[1],email:isEmail?contact:null,phone:isEmail?null:phone,message:"Business: "+vals[0]+"\nNeed: "+vals[3]+"\nInterested in: "+vals[4],extra:{business_name:vals[0],need:vals[3],products:vals[4]},consent:true};
   }
   try{
    const client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
