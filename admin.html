@@ -99,7 +99,7 @@ function csv(){
  const content=[keys.map(cell).join(","),...rows.map(r=>keys.map(k=>cell(r[k])).join(","))].join("\r\n");
  const url=URL.createObjectURL(new Blob(["\uFEFF"+content],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="fpi-"+section+"-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url);
 }
-$("loginForm").addEventListener("submit",async ev=>{ev.preventDefault();message("loginMsg","Signing in…");const {error}=await client.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)message("loginMsg","Sign-in failed. Check your details or contact the administrator.","error");});
+$("loginForm").addEventListener("submit",async ev=>{ev.preventDefault();if(!client){message("loginMsg","Admin portal is not configured yet. Add the Supabase URL and anon key to config.js.","error");return;}message("loginMsg","Signing in…");const {error}=await client.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)message("loginMsg","Sign-in failed. Check your details or contact the administrator.","error");});
 $("logout").addEventListener("click",()=>client.auth.signOut());
 $("farmersTab").addEventListener("click",()=>{section="farmers";$("farmersTab").setAttribute("aria-pressed","true");$("enquiriesTab").setAttribute("aria-pressed","false");$("farmersTab").className="";$("enquiriesTab").className="secondary";render();});
 $("enquiriesTab").addEventListener("click",()=>{section="enquiries";$("enquiriesTab").setAttribute("aria-pressed","true");$("farmersTab").setAttribute("aria-pressed","false");$("enquiriesTab").className="";$("farmersTab").className="secondary";render();});
