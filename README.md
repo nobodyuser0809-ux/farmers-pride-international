@@ -27,3 +27,19 @@ Live payment/checkout, staff login and admin dashboard, live Supabase connection
 
 ## Launch checks
 Confirm official FPI phone numbers and email, product availability, prices, product photos and usage claims, shipping terms, regulatory statements and image permissions. No website is completely hack-proof; keep dependencies and access rules reviewed.
+
+
+## Stage 2 administration (in progress)
+- `admin.html` is the protected staff/admin portal (Supabase Auth).
+- `config.js` contains placeholders for the Supabase project URL and anon/public key only.
+- `supabase-stage2.sql` adds separate admin/staff roles, staff read access, status-only staff updates through database functions, and admin-only deletion/full edits.
+- Run `supabase-schema.sql` first, then `supabase-stage2.sql`.
+- Create team accounts in Supabase Authentication, then manually assign roles in the SQL Editor using the user's Auth UUID:
+  `insert into public.user_roles(user_id, role) values ('AUTH-USER-UUID','admin');`
+  or role `staff`. Do not let users register their own team accounts.
+- Add the project URL and anon/public key to `config.js`. Never use the service_role key in browser or Android app code.
+- Open `/admin.html` to sign in. Staff can search/filter, update statuses and export CSV. Only admins can delete records.
+- The dashboard is not production-connected until the SQL migration has been run and the project configuration and accounts have been set up.
+
+## App delivery
+The current repository is an installable Progressive Web App (PWA) foundation. It can be installed from Android Chrome after HTTPS deployment. A signed Android APK/AAB still requires packaging and signing (for example with Capacitor and Android build tooling); that is a separate release step and is not created by GitHub Pages alone.
