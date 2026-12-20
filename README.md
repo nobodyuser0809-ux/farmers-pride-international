@@ -40,7 +40,11 @@ Do not assume the site is live until the Pages settings show a successful deploy
 8. Test both forms, sign-in, staff status updates and admin-only deletion with separate test accounts before launch.
 
 ## Android build foundation
-This repository now includes Capacitor scaffolding. On a computer with a supported Node.js version, npm and Android Studio/Android SDK installed:
+This repository includes Capacitor scaffolding and a GitHub Actions cloud build workflow. To build an installable **debug APK** without setting up Android Studio on your phone, open the repository’s **Actions** tab, select **Build FPI Android APK**, choose **Run workflow**, and wait for the job to finish. Open the completed run and download the **FPI-Android-debug-APK** artifact. Extract the ZIP and install the APK on your Android device. Android may ask you to allow installation from that file source.
+
+The workflow produces a debug-signed test APK, not a Play Store release. Do not distribute it as a production release. A signed release APK/AAB needs a private signing key and a separate protected release process.
+
+For a local build, use a computer with a supported Node.js version, npm and Android Studio/Android SDK installed:
 
 \`\`\`bash
 npm install
@@ -50,7 +54,7 @@ npm run android:sync
 npm run android:open
 \`\`\`
 
-Then build and sign the Android app in Android Studio. A release APK/AAB and signing key have **not** been generated here. Keep the signing key private and backed up. Test the signed build on a real Android device before distribution.
+Then build and sign the Android app in Android Studio. A release APK/AAB and signing key have **not** been generated here. The cloud workflow must still be run successfully to produce the debug APK. Keep the signing key private and backed up. Test the signed build on a real Android device before distribution.
 
 The \`npm run build\` script copies the current public app, admin page, configuration and PWA assets into \`www/\` for Capacitor. The generated \`www/\` directory is intentionally ignored by Git.
 
