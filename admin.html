@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174b2b"><title>FPI Administration</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#183321;background:#f2f6ef;--green:#246b3b;--line:#dce6da;--muted:#627366}
+*{box-sizing:border-box}body{margin:0}header{background:#174b2b;color:white;padding:16px max(16px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}main{max-width:1100px;margin:auto;padding:18px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.hidden{display:none!important}input,select,button{font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px}input,select{max-width:100%;background:white;color:#183321}button{cursor:pointer;background:var(--green);color:white;border:0;font-weight:650}.secondary{background:#e8f1e7;color:#205b32}.danger{background:#a52b2b}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:170px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:#174b2b}.muted{color:var(--muted)}.stat{font-size:24px;font-weight:800}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted)}td{font-size:14px}.status{min-width:120px}.notice{padding:10px;background:#fff5d9;border-radius:8px;color:#5a430d}.error{color:#a52b2b}.success{color:#246b3b}small{color:var(--muted)}label{display:block;font-weight:650;margin:8px 0 4px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+</head>
+<body>
+<header><div><strong>Farmer’s Pride International</strong><div><small style="color:#dcebdc">Secure administration</small></div></div><button id="logout" class="secondary hidden">Sign out</button></header>
+<main>
+<section id="login" class="panel" style="max-width:440px;margin:35px auto">
+<h1>Team sign in</h1><p class="muted">Authorised FPI administrators and staff only.</p>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required style="width:100%"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required style="width:100%"><p><button type="submit">Sign in securely</button></p></form><p id="loginMsg" role="status" class="error"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="row" style="justify-content:space-between"><div><h1>Operations dashboard</h1><p class="muted" id="identity"></p></div><span class="notice" id="role"></span></div>
+<div class="row"><div class="panel" style="flex:1"><div class="muted">Farmer registrations</div><div class="stat" id="farmerCount">—</div></div><div class="panel" style="flex:1"><div class="muted">Customer enquiries</div><div class="stat" id="enquiryCount">—</div></div><div class="panel" style="flex:1"><div class="muted">New items</div><div class="stat" id="newCount">—</div></div></div>
+<div class="panel">
+<div class="tabs"><button id="farmersTab" aria-pressed="true">Farmers</button><button id="enquiriesTab" class="secondary" aria-pressed="false">Enquiries</button></div>
+<div class="row" style="margin-top:14px"><input id="search" placeholder="Search name, phone, email or district" aria-label="Search records"><select id="filter" aria-label="Filter status"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select><button id="refresh" class="secondary">Refresh</button><button id="export" class="secondary">Export CSV</button></div>
+<p id="tableMsg" class="muted" role="status">Loading records…</p><div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+</div>
+<div class="panel"><h2>Account security</h2><p class="muted">Your permissions are enforced by Supabase database policies. Never share your password or place a service-role key in this app.</p></div>
+</section>
+</main>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const cfg=window.FPI_CONFIG||{};
+let client=null, currentUser=null, currentRole=null, section="farmers", records=[];
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const statusOptions=s=>["new","contacted","closed"].map(x=>'<option value="'+x+'" '+(s===x?'selected':'')+'>'+x+'</option>').join("");
+function message(id,t,cls=""){const e=$(id);e.textContent=t;e.className=cls;}
+async function start(){
+ if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){message("loginMsg","Admin portal is not configured yet. Add the Supabase URL and anon key to config.js.");return;}
+ client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const {data:{session}}=await client.auth.getSession();if(session)await enter(session.user);
+ client.auth.onAuthStateChange((_event,session)=>{if(session)enter(session.user);else leave();});
+}
+async function enter(user){
+ currentUser=user;
+ let {data:roleRow,error}=await client.from("user_roles").select("role").eq("user_id",user.id).maybeSingle();
+ if(error){message("loginMsg","Could not verify your account role. Contact the system administrator.");await client.auth.signOut();return;}
+ currentRole=roleRow?.role||null;
+ if(!currentRole){const {data:admin}=await client.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();if(admin)currentRole="admin";}
+ if(!["admin","staff"].includes(currentRole)){message("loginMsg","This account has no FPI staff permission.");await client.auth.signOut();return;}
+ $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");
+ $("identity").textContent=user.email||"Signed in";$("role").textContent=currentRole.toUpperCase()+" ACCESS";await loadAll();
+}
+function leave(){currentUser=null;currentRole=null;records=[];$("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");}
+async function loadAll(){
+ message("tableMsg","Loading records…");
+ const [f,e]=await Promise.all([client.from("farmers").select("*").order("created_at",{ascending:false}).limit(500),client.from("enquiries").select("*").order("created_at",{ascending:false}).limit(500)]);
+ if(f.error||e.error){message("tableMsg","Could not load records: "+(f.error?.message||e.error?.message),"error");return;}
+ $("farmerCount").textContent=f.data.length;$("enquiryCount").textContent=e.data.length;$("newCount").textContent=[...f.data,...e.data].filter(x=>x.status==="new").length;
+ window.fpiData={farmers:f.data,enquiries:e.data};render();
+}
+function render(){
+ const all=window.fpiData?.[section]||[],q=$("search").value.toLowerCase(),st=$("filter").value;
+ records=all.filter(r=>(st==="all"||r.status===st)&&Object.values(r).some(v=>String(v??"").toLowerCase().includes(q)));
+ const farmer=section==="farmers";
+ const cols=farmer?["Name","Phone","Email","District","Interest","Created","Status","Actions"]:["Name","Contact","Type","Message","Created","Status","Actions"];
+ $("thead").innerHTML="<tr>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr>";
+ $("tbody").innerHTML=records.map(r=>{
+ const contact=[r.phone,r.email].filter(Boolean).join(" / ");
+ const cells=farmer?[r.name,r.phone,r.email,r.district,r.interest,new Date(r.created_at).toLocaleDateString()]:[r.name,contact,r.kind,r.message,new Date(r.created_at).toLocaleDateString()];
+ const id=safe(r.id);
+ const status='<select class="status" data-status="'+id+'" aria-label="Update status for '+safe(r.name)+'">'+statusOptions(r.status)+'</select>';
+ const del=currentRole==="admin"?' <button class="danger" data-delete="'+id+'">Delete</button>':"";
+ return "<tr>"+cells.map(v=>"<td>"+safe(v||"—")+"</td>").join("")+"<td>"+status+"</td><td>"+del+"</td></tr>";
+ }).join("");
+ message("tableMsg",records.length+" record(s) shown.");
+ document.querySelectorAll("[data-status]").forEach(el=>el.addEventListener("change",()=>changeStatus(el.dataset.status,el.value)));
+ document.querySelectorAll("[data-delete]").forEach(el=>el.addEventListener("click",()=>deleteRecord(el.dataset.delete)));
+}
+async function changeStatus(id,status){
+ const fn=section==="farmers"?"fpi_set_farmer_status":"fpi_set_enquiry_status";
+ const {error}=await client.rpc(fn,{record_id:id,new_status:status});
+ if(error){message("tableMsg","Status update failed: "+error.message,"error");await loadAll();return;}
+ message("tableMsg","Status updated.","success");await loadAll();
+}
+async function deleteRecord(id){
+ if(currentRole!=="admin")return;
+ if(!confirm("Delete this record permanently?"))return;
+ if(!confirm("Final confirmation: this cannot be undone. Delete it?"))return;
+ const table=section==="farmers"?"farmers":"enquiries";
+ const {error}=await client.from(table).delete().eq("id",id);
+ if(error){message("tableMsg","Delete failed: "+error.message,"error");return;}
+ await loadAll();
+}
+function csv(){
+ const rows=records;if(!rows.length){message("tableMsg","There are no filtered records to export.");return;}
+ const keys=Object.keys(rows[0]);const cell=v=>{let s=String(v??"");if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+ const content=[keys.map(cell).join(","),...rows.map(r=>keys.map(k=>cell(r[k])).join(","))].join("\r\n");
+ const url=URL.createObjectURL(new Blob(["\uFEFF"+content],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="fpi-"+section+"-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url);
+}
+$("loginForm").addEventListener("submit",async ev=>{ev.preventDefault();message("loginMsg","Signing in…");const {error}=await client.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)message("loginMsg","Sign-in failed. Check your details or contact the administrator.","error");});
+$("logout").addEventListener("click",()=>client.auth.signOut());
+$("farmersTab").addEventListener("click",()=>{section="farmers";$("farmersTab").setAttribute("aria-pressed","true");$("enquiriesTab").setAttribute("aria-pressed","false");$("farmersTab").className="";$("enquiriesTab").className="secondary";render();});
+$("enquiriesTab").addEventListener("click",()=>{section="enquiries";$("enquiriesTab").setAttribute("aria-pressed","true");$("farmersTab").setAttribute("aria-pressed","false");$("enquiriesTab").className="";$("farmersTab").className="secondary";render();});
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);$("refresh").addEventListener("click",loadAll);$("export").addEventListener("click",csv);
+start();
+})();
+</script>
+</body></html>
