@@ -59,6 +59,7 @@ appId: bw.co.farmersprideinternational.app
 - assertVisible: "Hide rain radar"
 - tapOn: "Hide rain radar"
 - assertVisible: "Show rain radar"
+- scroll
 - tapOn: "Play"
 - assertVisible: "Pause"
 - tapOn: "Pause"
@@ -106,6 +107,7 @@ appId: bw.co.farmersprideinternational.app
 - assertVisible: "Not connected"
 - assertVisible: "no payment is taken"
 - tapOn: "✕"
+- scroll
 - tapOn: "See impact"
 - assertVisible: "Farmers & traceability"
 - assertVisible: "Farmer stories"
@@ -113,6 +115,7 @@ appId: bw.co.farmersprideinternational.app
 - assertVisible: "Trace a batch"
 - assertVisible: "FPI-DEMO-001"
 - tapOn: "Shop"
+- scroll
 - tapOn: "Request a quotation"
 - assertVisible: "Wholesale & partnerships"
 - assertVisible: "Illustrative volume tiers"
