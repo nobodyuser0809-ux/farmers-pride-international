@@ -57,10 +57,11 @@ jobs:
         run: npm run test:admin
 
       - name: Generate standalone Admin Android project
-        run: npx cap add android --config capacitor.admin.config.json
+        run: cp capacitor.admin.config.json capacitor.config.json
+          npx cap add android
 
       - name: Sync Admin assets
-        run: npx cap sync android --config capacitor.admin.config.json
+        run: npx cap sync android
 
       - name: Apply official FPI launcher icon
         run: |
