@@ -67,8 +67,8 @@ jobs:
               gradle = f.read()
           run_number = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
           gradle, count = re.subn(
-              r'(defaultConfig\\s*\\{)',
-              r'\\1\\n        versionCode ' + str(run_number) + r'\\n        versionName "1.0.' + str(run_number) + r'"',
+              r'(defaultConfig\s*\{)',
+              r'\1\n        versionCode ' + str(run_number) + r'\n        versionName "1.0.' + str(run_number) + r'"',
               gradle, count=1
           )
           if count != 1:
@@ -94,12 +94,12 @@ jobs:
                   }
               }
               '''
-              gradle = gradle.replace("    buildTypes {", signing + "\\n    buildTypes {", 1)
-              match = re.search(r'buildTypes\\s*\\{\\s*release\\s*\\{', gradle)
+              gradle = gradle.replace("    buildTypes {", signing + "\n    buildTypes {", 1)
+              match = re.search(r'buildTypes\s*\{\s*release\s*\{', gradle)
               if not match:
                   raise SystemExit("Could not locate release build type")
               pos = match.end()
-              gradle = gradle[:pos] + "\\n            signingConfig signingConfigs.release" + gradle[pos:]
+              gradle = gradle[:pos] + "\n            signingConfig signingConfigs.release" + gradle[pos:]
               print("Persistent production signing configured.")
           else:
               print("Production signing secrets are not all configured; this run will produce a debug APK.")
