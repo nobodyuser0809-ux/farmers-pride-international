@@ -4,6 +4,7 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("admin.html", "utf8");
+const customer = fs.readFileSync("index.html", "utf8");
 const manifest = JSON.parse(fs.readFileSync("admin.webmanifest", "utf8"));
 const adminRoute = fs.readFileSync("admin/index.html", "utf8");
 const match = html.match(/const cell=v=>\{([\s\S]*?)\};\s*const content=/);
@@ -24,4 +25,13 @@ assert.match(html, /r\.kind==="product"&&r\.extra&&r\.extra\.order_reference/, "
 assert.match(html, /fpi_set_enquiry_status/, "order status changes must use the existing secured status RPC");
 assert.match(html, /setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),1000\)/, "download URL should be revoked after the browser starts downloading");
 assert.match(html, /document\.body\.appendChild\(a\)/, "download anchor should be attached for mobile browser compatibility");
+assert.doesNotMatch(customer, /onclick="openAdmin\(\)"|href="admin\.html"/, "customer app must not expose an admin login shortcut");
+assert.doesNotMatch(customer, /function openAdmin\(/, "customer app must not route customers into the admin workspace");
+assert.match(customer, /growing digital platform/, "customer copy must describe FPI as a growing platform");
+assert.match(customer, /Dumela! Welcome to Farmer’s Pride International/, "Sadi welcome speech must introduce the real FPI platform");
+assert.match(customer, /official FPI moringa farmer buying prices/, "published farmer buying prices must be shown with their correct context");
+assert.doesNotMatch(customer, /images\.unsplash\.com/, "customer imagery must use official FPI assets, not generic stock photos");
+assert.match(customer, /static\.wixstatic\.com\/media\/b71d1d_/, "official FPI website photographs must be used");
+assert.match(customer, /__fpiContentRefreshBound/, "customer app must refresh shared admin-managed content when reopened");
+assert.match(customer, /FPI is preparing the customer catalogue/, "empty catalogue must explain how staff publish products and prices");
 console.log("PASS FPI Admin installability, order management and CSV security regression checks");
