@@ -133,5 +133,7 @@ check("107 Stage 8 admin write policies are role-restricted",()=>assert.ok(stage
 check("108 Stage 8 storage bucket restricts uploads to admins",()=>assert.ok(stage8.includes("create policy \"admins upload FPI product photos\"")&&stage8.includes("bucket_id='fpi-products' and public.fpi_has_role('admin')")));
 check("109 standalone privacy policy has a public title and contact",()=>assert.ok(privacy.includes("<title>Privacy Policy")&&privacy.includes("lebanggagoope@gmail.com")));
 check("110 web build and service worker include the privacy policy",()=>assert.ok(read("scripts/build-web.js").includes("privacy.html")&&sw.includes("privacy.html")));
+check("111 customer signup confirmation redirects to the official FPI HTTPS website",()=>has(index,/emailRedirectTo:FPI_AUTH_REDIRECT_URL/)&&has(index,/const FPI_AUTH_REDIRECT_URL="https:\/\/www\.farmersprideinternational\.org\/" /)===false);
+check("112 customer password recovery uses the same official FPI HTTPS redirect",()=>has(index,/redirectTo:FPI_AUTH_REDIRECT_URL/)&&lacks(index,/localhost:3000/));
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
