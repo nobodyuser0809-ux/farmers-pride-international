@@ -1,4 +1,4 @@
-name: Build FPI Android APK
+name: Build FPI Android APK and Google Play AAB
 
 on:
   workflow_dispatch:
@@ -69,7 +69,7 @@ jobs:
           with open(path, encoding="utf-8") as f:
               gradle = f.read()
           for key in ("compileSdkVersion", "targetSdkVersion"):
-              gradle, count = re.subn(r"(\\b" + key + r"\\s*=\\s*)\\d+", r"\\g<1>36", gradle, count=1)
+              gradle, count = re.subn(r"(\b" + key + r"\s*=\s*)\d+", r"\g<1>36", gradle, count=1)
               if count != 1:
                   raise SystemExit("Could not set " + key + " to API 36 in " + path)
           with open(path, "w", encoding="utf-8") as f:
