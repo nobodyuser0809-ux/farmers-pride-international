@@ -2,8 +2,10 @@ name: Build FPI Android APK
 
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     branches: [main]
+  push:
+    branches: [main, release-hardening-2026-12-22]
     paths:
       - 'index.html'
       - 'admin.html'
@@ -15,6 +17,7 @@ on:
       - 'package-lock.json'
       - 'capacitor.config.json'
       - 'scripts/**'
+      - 'supabase-stage8-reconciliation.sql'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -57,6 +60,22 @@ jobs:
 
       - name: Create Android project
         run: npx cap add android
+
+      - name: Set Android 16 API level for Google Play
+        run: |
+          python3 - <<'PY'
+          import re
+          path = "android/variables.gradle"
+          with open(path, encoding="utf-8") as f:
+              gradle = f.read()
+          for key in ("compileSdkVersion", "targetSdkVersion"):
+              gradle, count = re.subn(r"(\\b" + key + r"\\s*=\\s*)\\d+", r"\\g<1>36", gradle, count=1)
+              if count != 1:
+                  raise SystemExit("Could not set " + key + " to API 36 in " + path)
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(gradle)
+          print("Google Play target API configured: 36")
+          PY
 
       - name: Sync Capacitor assets
         run: npx cap sync android
@@ -130,7 +149,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
+          ./gradlew --no-daemon bundleRelease assembleRelease
 
       - name: Build debug APK (until production key is configured)
         if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 == '' || env.FPI_UPLOAD_STORE_PASSWORD == '' || env.FPI_UPLOAD_KEY_ALIAS == '' || env.FPI_UPLOAD_KEY_PASSWORD == '' }}
@@ -138,6 +157,15 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
+
+      - name: Upload Google Play Android App Bundle
+        if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 != '' && env.FPI_UPLOAD_STORE_PASSWORD != '' && env.FPI_UPLOAD_KEY_ALIAS != '' && env.FPI_UPLOAD_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FPI-Google-Play-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload production APK
         if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 != '' && env.FPI_UPLOAD_STORE_PASSWORD != '' && env.FPI_UPLOAD_KEY_ALIAS != '' && env.FPI_UPLOAD_KEY_PASSWORD != '' }}
