@@ -1,12 +1,19 @@
 {
-  "name":"Farmer’s Pride International",
-  "short_name":"FPI",
-  "description":"FPI platform: farmers, marketplace enquiries, academy and market access.",
-  "start_url":"./",
-  "scope":"./",
-  "display":"standalone",
-  "orientation":"portrait",
-  "background_color":"#f0f6ec",
-  "theme_color":"#1b4d27",
-  "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name": "Farmer’s Pride International",
+  "short_name": "FPI",
+  "description": "FPI platform: farmers, marketplace enquiries, academy and market access.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f6ec",
+  "theme_color": "#1b4d27",
+  "icons": [
+    {
+      "src": "fpi-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
