@@ -47,7 +47,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Fetch official FPI logo
-        run: curl -fL --retry 3 --retry-delay 2 "https://static.wixstatic.com/media/b71d1d_7cc533e2ad244c8e91a8528386dbd919~mv2.png" -o fpi-logo.png
+        run: curl -fL --retry 3 --retry-delay 2 "https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png" -o fpi-logo.png
 
       - name: Build web assets
         run: npm run build
