@@ -314,13 +314,25 @@ function tab(i){$$(".lp").forEach((e,j)=>e.classList.toggle("on",i==j));$$("#lt 
 /* FPI Weather Centre: OpenStreetMap + Open-Meteo; no Google map or API key. */
 const FPI_WEATHER_PLACES=[
  {name:"Gaborone",lat:-24.6282,lon:25.9231},
+ {name:"Mogoditshane",lat:-24.6267,lon:25.8656},
+ {name:"Tlokweng",lat:-24.6672,lon:25.9782},
+ {name:"Mmopane",lat:-24.5517,lon:25.8678},
+ {name:"Gabane",lat:-24.6650,lon:25.7820},
+ {name:"Kopong",lat:-24.4700,lon:25.8830},
+ {name:"Metsimotlhabe",lat:-24.5667,lon:25.8000},
+ {name:"Oodi",lat:-24.5350,lon:26.0100},
+ {name:"Mochudi",lat:-24.3833,lon:26.1500},
+ {name:"Ramotswa",lat:-24.8716,lon:25.8699},
+ {name:"Boatle",lat:-24.7830,lon:25.8500},
+ {name:"Lobatse",lat:-25.2243,lon:25.6773},
+ {name:"Thamaga",lat:-24.6700,lon:25.5300},
+ {name:"Molepolole",lat:-24.4066,lon:25.4951},
+ {name:"Kanye",lat:-24.9667,lon:25.3327},
  {name:"Francistown",lat:-21.1702,lon:27.5120},
  {name:"Maun",lat:-19.9833,lon:23.4167},
  {name:"Kasane",lat:-17.8000,lon:25.1500},
  {name:"Palapye",lat:-22.5460,lon:27.1250},
- {name:"Serowe",lat:-22.3875,lon:26.7108},
- {name:"Kanye",lat:-24.9667,lon:25.3327},
- {name:"Molepolole",lat:-24.4066,lon:25.4951}
+ {name:"Serowe",lat:-22.3875,lon:26.7108}
 ];
 let fpiWeatherMap=null,fpiWeatherRows=[],fpiWeatherSelected="Gaborone";
 const fpiWeatherCode=c=>({0:"Clear",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Depositing fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Light snow",80:"Rain showers",81:"Showers",82:"Heavy showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Severe thunderstorm"}[c]||"Variable conditions");
