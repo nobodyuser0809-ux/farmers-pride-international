@@ -138,7 +138,7 @@ jobs:
           "$BUILD_TOOLS/aapt" dump badging "$APK" | tee apk-metadata.txt
           grep -q "package: name='bw.co.farmersprideinternational.app'" apk-metadata.txt
           grep -q "sdkVersion:'23'" apk-metadata.txt
-          grep -q "versionCode:'${GITHUB_RUN_NUMBER}'" apk-metadata.txt
+          grep -q "versionCode='${GITHUB_RUN_NUMBER}'" apk-metadata.txt
 
       - name: Install Maestro UI test runner
         run: |
