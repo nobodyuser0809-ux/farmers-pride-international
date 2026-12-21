@@ -344,7 +344,7 @@ $("#opts").hidden=true;tot()}
 function tot(){let p=0,w=0;cart.forEach(x=>{const i=cartItem(x.id);if(i){if(product(x.id))p+=(i.price||0)*x.q;else w+=i.p*x.q}});
 const d=0,shipIndex=0,s=0,t=p+w;
 $("#tt").innerHTML=`<div class="card">`+(p?`<div class="row"><span>Products</span><span>${fmt(p)}</span></div>`:"")+(w?`<div class="row"><span>Workshops</span><span>${fmt(w)}</span></div>`:"")+(d?`<div class="row"><span>Auto-refill discount</span><span>−${fmt(d)}</span></div>`:"")+`<div class="row"><b>Total</b><b>${fmt(t)}</b></div></div>`;return t}
-async async function place(){
+async function place(){
 const nm=$("#nm").value.trim(),ph=$("#ph").value.trim(),email=$("#em").value.trim(),selected=$("input[name=pm]:checked"),pm=selected?selected.value:"",e=$("#err");
 if(!cart.length)return e.textContent="Your cart is empty.";
 if(!nm||(!ph&&!email))return e.textContent="Enter your name and a phone number or email address.";
