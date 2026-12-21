@@ -59,6 +59,8 @@ jobs:
             mkdir -p "$RES/mipmap-$density"
             convert fpi-logo.png -resize "${pixels}x${pixels}" -background white -gravity center -extent "${pixels}x${pixels}" "$RES/mipmap-$density/ic_launcher.png"
             cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
+            foreground=$((pixels * 108 / 48))
+            convert fpi-logo.png -resize "${foreground}x${foreground}" -background white -gravity center -extent "${foreground}x${foreground}" "$RES/mipmap-$density/ic_launcher_foreground.png"
           done
 
       - name: Confirm standard Android SDK configuration
