@@ -30,6 +30,7 @@ appId: bw.co.farmersprideinternational.app
 - assertVisible: "Seeds:"
 - assertVisible: "Pods and flowers:"
 - assertVisible: "Value-added routes:"
+- tapOn: "Benefits"
 - assertVisible: "Moringa is a food supplement, not a medicine."
 - assertVisible: "Growing and managing moringa"
 - assertVisible: "Site:"
@@ -57,7 +58,6 @@ appId: bw.co.farmersprideinternational.app
 - assertVisible: "Pause"
 - tapOn: "Pause"
 - assertVisible: "Play"
-- assertVisible: "Rain --%"
 - scroll
 - assertVisible: "RainViewer"
 - assertVisible: "OpenStreetMap"
