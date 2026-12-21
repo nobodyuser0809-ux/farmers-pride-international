@@ -139,12 +139,12 @@ input,select,textarea{border-radius:12px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="fpi-logo.png" type="image/png">\n<link rel="apple-touch-icon" href="fpi-logo.png">
+<link rel="icon" href="https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png" type="image/png">\n<link rel="apple-touch-icon" href="https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 </head>
 <body>
-<header><span class="brand"><img class="brand-logo" src="fpi-logo.png" alt="Farmer’s Pride International logo">Farmer’s Pride</span><div class="row" style="gap:6px"><button class="btn alt" onclick="openAccount()">Account</button><button class="btn alt" onclick="openAdmin()">Admin</button><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></div></header>
+<header><span class="brand"><img class="brand-logo" src="https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png" alt="Farmer’s Pride International logo">Farmer’s Pride</span><div class="row" style="gap:6px"><button class="btn alt" onclick="openAccount()">Account</button><button class="btn alt" onclick="openAdmin()">Admin</button><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></div></header>
 <main>
 <section class="view" id="home"><div id="announcementsFeed"></div>
 <div class="hero"><h1>Grown by Botswana’s farmers, made for your table.</h1>
@@ -294,7 +294,7 @@ try{cart=JSON.parse(localStorage.getItem("fpi-cart")||"[]").filter(x=>cartItem(x
 function save(){try{localStorage.setItem("fpi-cart",JSON.stringify(cart))}catch(e){}$("#cc").textContent=cart.reduce((a,x)=>a+x.q,0)}
 function add(id){const x=cart.find(c=>c.id==id);if(!cartItem(id))return;x?x.q++:cart.push({id,q:1});save();items()}
 
-function safeImageUrl(value){try{const u=new URL(value||"fpi-logo.png",location.href);return u.protocol==="https:"?u.href:"fpi-logo.png"}catch{return "fpi-logo.png"}}
+function safeImageUrl(value){try{const u=new URL(value||"https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png",location.href);return u.protocol==="https:"?u.href:"https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png"}catch{return "https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png"}}
 function shop(){
  const cs=["All",...new Set(PRODUCTS.map(p=>p.c||"Other"))];
  $("#cats").innerHTML=cs.map(c=>`<button class="chip${c===cat?" on":""}" data-category="${esc(String(c))}">${esc(String(c))}</button>`).join("");
@@ -336,7 +336,7 @@ async function initFpiManagedContent(){
  ]);
  const products=results[0],events=results[1],articles=results[2],announcements=results[3];
  if(products.error){console.warn("FPI catalogue load failed",products.error);PRODUCTS=[]}
- else PRODUCTS=(products.data||[]).map(p=>({id:p.id,n:p.name,c:p.category,e:"🌿",d:p.description||"",img:p.image_url||"fpi-logo.png",price:p.price===null?undefined:Number(p.price),currency:p.currency||"BWP",unit:"Published by FPI",u:"Published by Farmer’s Pride International.",available:p.available}));
+ else PRODUCTS=(products.data||[]).map(p=>({id:p.id,n:p.name,c:p.category,e:"🌿",d:p.description||"",img:p.image_url||"https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png",price:p.price===null?undefined:Number(p.price),currency:p.currency||"BWP",unit:"Published by FPI",u:"Published by Farmer’s Pride International.",available:p.available}));
  cart=cart.filter(x=>cartItem(x.id));save();shop();
  if(events.error){console.warn("FPI calendar load failed",events.error);WS=[]}
  else WS=(events.data||[]).map(e=>({id:e.id,n:e.title,d:e.starts_at.slice(0,10),t:new Date(e.starts_at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),v:e.location||"To be confirmed",managed:true,description:e.description}));
