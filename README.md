@@ -2,20 +2,20 @@
 
 Independent mobile-first agriculture and market-access platform for Farmer’s Pride International in Botswana.
 
-## Current project status — 21 December 2026
+## Current project status — 22 December 2026
 
 - The FPI source is maintained on the `main` branch.
 - Supabase project `czwehaziejboifgprtam` is connected in `config.js` using the public anon key.
-- Database migrations 1–4 have been applied: initial schema, role permissions, public enquiry security, and public farmer-registration hardening.
+- Supabase migration history currently contains stages 1–7. The Stage 8 content-studio tables and storage bucket are present in the database, but `supabase-stage8.sql` is not yet represented in migration history; reconcile this before relying on automated database resets or new environments.
 - Tables: `farmers`, `enquiries`, `admins`, and `user_roles`; row-level security is enabled.
 - Two accounts currently have the `admin` role in `public.user_roles`; verify the intended administrator identities in Supabase Authentication before launch.
 - Android GitHub Actions builds and verifies APKs. The production workflow still falls back to a debug APK until all four upload-signing secrets are configured; a successful real-device installation test is still required.
-- The live catalogue currently has no published products, events, knowledge articles, announcements or enabled payment methods. Administrators must enter FPI-approved content before launch. Checkout submits order requests to the FPI enquiries table; it does not collect or automatically verify payments. No payment gateway or Shopify checkout is connected.
+- Current live data check: 0 published products, 0 published events, 0 published knowledge articles, 0 announcements and 0 enabled payment methods. Administrators must enter FPI-approved content before public sales. Administrators must enter FPI-approved content before launch. Checkout submits order requests to the FPI enquiries table; it does not collect or automatically verify payments. No payment gateway or Shopify checkout is connected.
 
 ## Main files
 
 - `index.html` — public FPI app, learning content, product showcase, farmer hub and enquiry forms.
-- `admin.html` — Supabase-authenticated admin/staff dashboard, including administrator-only payment method configuration.
+- `admin.html` — Supabase-authenticated admin/staff dashboard for farmer/enquiry operations, calendar, moringa articles, product/photo management, in-app announcements and administrator-only payment configuration. Creating/inviting admin accounts is still handled in Supabase, not from this portal.
 - Customer accounts use Supabase Auth sign-up, sign-in and password recovery. Checkout order requests are stored in the FPI enquiries dashboard; payment is still manually confirmed by FPI.
 - The in-app assistant is branded Sadi. It currently uses local FPI guidance; a protected live AI backend is not connected to this app.
 - `config.js` — Supabase project URL and public anon key only.
@@ -52,7 +52,7 @@ Open the repository's Actions tab, run **Build and verify FPI Android APK**, the
 - Confirm real products, prices, stock and workshop information.
 - Connect and test an approved checkout/payment provider before accepting payments.
 - Test farmer registration, public enquiries, admin login and staff permissions.
-- Configure spam protection, external notifications (email/SMS/push), privacy policy and data-retention procedures.
+- Configure spam protection, external notifications (email/SMS/push), privacy policy and data-retention procedures. Current announcements are in-app only.
 - Enable Supabase leaked-password protection and review the remaining database performance/security advisories.
 - Confirm the official logo URL remains available from FPI’s website and test PWA installation/offline behaviour.
 - Test the APK on the target Android phones.
