@@ -34,3 +34,19 @@ begin
   end if;
 end;
 $function$;
+
+-- Prevent a signed-in customer from attaching an order to another account.
+-- Anonymous/guest submissions may omit the account ID, but cannot claim one.
+create policy "order requests cannot claim another customer account"
+on public.enquiries
+as restrictive
+for insert
+to anon, authenticated
+with check (
+  case
+    when (select auth.uid()) is null
+      then extra ->> 'customer_user_id' is null
+    else extra ->> 'customer_user_id' is null
+      or extra ->> 'customer_user_id' = (select auth.uid())::text
+  end
+);
