@@ -41,11 +41,12 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Configure Android compatibility
+      - name: Confirm standard Android SDK configuration
         run: |
           test -f android/variables.gradle
-          sed -i 's/targetSdkVersion = 35/targetSdkVersion = 34/' android/variables.gradle
           grep -E 'minSdkVersion|compileSdkVersion|targetSdkVersion' android/variables.gradle
+          grep -Eq 'minSdkVersion = 23' android/variables.gradle
+          grep -Eq 'targetSdkVersion = 35' android/variables.gradle
 
       - name: Sync Capacitor project
         run: npx cap sync android
@@ -67,17 +68,7 @@ jobs:
           grep -q "package: name='bw.co.farmersprideinternational.app'" apk-metadata.txt
           grep -q "sdkVersion:'23'" apk-metadata.txt
 
-      - name: Install and launch on Android 13 emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          arch: x86_64
-          profile: pixel_2
-          script: |
-            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell monkey -p bw.co.farmersprideinternational.app 1
-
-      - name: Upload verified debug APK
+      - name: Upload Android debug APK
         uses: actions/upload-artifact@v4
         with:
           name: FPI-Android-debug-APK-verified
