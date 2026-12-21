@@ -38,6 +38,9 @@ jobs:
       - name: Build FPI web app
         run: npm run build
 
+      - name: Run 100 FPI quality and security checks
+        run: node scripts/quality-check.js
+
       - name: Generate Android project
         run: npx cap add android
 
