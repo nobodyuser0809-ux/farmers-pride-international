@@ -17,7 +17,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1,h2,h3,.brand{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-weight:800;line-height:1.15;margin:0 0 8px}
 h2{font-size:22px}h3{font-size:17px}p{margin:0 0 8px}.m{color:var(--mute);font-size:14px}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
-.brand{color:var(--g);font-size:19px;margin:0}
+.brand{color:var(--g);font-size:19px;margin:0;display:flex;align-items:center;gap:9px}.brand-logo{width:38px;height:38px;object-fit:contain;border-radius:50%;background:#fff;flex:none}
 button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 .btn{background:var(--g);color:var(--on);border:0;border-radius:10px;padding:10px 16px;font-weight:700}
 a.btn{text-decoration:none;display:inline-block}.btn.alt{background:var(--g2);color:var(--g)}
@@ -139,12 +139,12 @@ input,select,textarea{border-radius:12px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="fpi-logo.png" type="image/png">\n<link rel="apple-touch-icon" href="fpi-logo.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 </head>
 <body>
-<header><span class="brand">Farmer’s Pride</span><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></header>
+<header><span class="brand"><img class="brand-logo" src="fpi-logo.png" alt="Farmer’s Pride International logo">Farmer’s Pride</span><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></header>
 <main>
 <section class="view" id="home">
 <div class="hero"><h1>Grown by Botswana’s farmers, made for your table.</h1>
