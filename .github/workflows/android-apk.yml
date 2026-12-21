@@ -53,16 +53,85 @@ jobs:
       - name: Sync Capacitor assets
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Configure Android version and release signing
+        env:
+          FPI_UPLOAD_KEYSTORE_BASE64: ${{ secrets.FPI_UPLOAD_KEYSTORE_BASE64 }}
+          FPI_UPLOAD_STORE_PASSWORD: ${{ secrets.FPI_UPLOAD_STORE_PASSWORD }}
+          FPI_UPLOAD_KEY_ALIAS: ${{ secrets.FPI_UPLOAD_KEY_ALIAS }}
+          FPI_UPLOAD_KEY_PASSWORD: ${{ secrets.FPI_UPLOAD_KEY_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          path = "android/app/build.gradle"
+          with open(path, encoding="utf-8") as f:
+              gradle = f.read()
+          run_number = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
+          gradle, count = re.subn(
+              r'(defaultConfig\\s*\\{)',
+              r'\\1\\n        versionCode ' + str(run_number) + r'\\n        versionName "1.0.' + str(run_number) + r'"',
+              gradle, count=1
+          )
+          if count != 1:
+              raise SystemExit("Could not set Android versionCode/versionName")
+          signing_values = [
+              os.environ.get("FPI_UPLOAD_KEYSTORE_BASE64", ""),
+              os.environ.get("FPI_UPLOAD_STORE_PASSWORD", ""),
+              os.environ.get("FPI_UPLOAD_KEY_ALIAS", ""),
+              os.environ.get("FPI_UPLOAD_KEY_PASSWORD", "")
+          ]
+          if all(signing_values):
+              import base64
+              os.makedirs("android/keystore", exist_ok=True)
+              with open("android/keystore/fpi-upload.jks", "wb") as f:
+                  f.write(base64.b64decode(signing_values[0], validate=True))
+              signing = '''
+              signingConfigs {
+                  release {
+                      storeFile file("keystore/fpi-upload.jks")
+                      storePassword System.getenv("FPI_UPLOAD_STORE_PASSWORD")
+                      keyAlias System.getenv("FPI_UPLOAD_KEY_ALIAS")
+                      keyPassword System.getenv("FPI_UPLOAD_KEY_PASSWORD")
+                  }
+              }
+              '''
+              gradle = gradle.replace("    buildTypes {", signing + "\\n    buildTypes {", 1)
+              match = re.search(r'buildTypes\\s*\\{\\s*release\\s*\\{', gradle)
+              if not match:
+                  raise SystemExit("Could not locate release build type")
+              pos = match.end()
+              gradle = gradle[:pos] + "\\n            signingConfig signingConfigs.release" + gradle[pos:]
+              print("Persistent production signing configured.")
+          else:
+              print("Production signing secrets are not all configured; this run will produce a debug APK.")
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(gradle)
+          PY
+
+      - name: Build signed production APK
+        if: ${{ secrets.FPI_UPLOAD_KEYSTORE_BASE64 != '' && secrets.FPI_UPLOAD_STORE_PASSWORD != '' && secrets.FPI_UPLOAD_KEY_ALIAS != '' && secrets.FPI_UPLOAD_KEY_PASSWORD != '' }}
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Build debug APK (until production key is configured)
+        if: ${{ secrets.FPI_UPLOAD_KEYSTORE_BASE64 == '' || secrets.FPI_UPLOAD_STORE_PASSWORD == '' || secrets.FPI_UPLOAD_KEY_ALIAS == '' || secrets.FPI_UPLOAD_KEY_PASSWORD == '' }}
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
-      - name: Verify APK exists
-        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload production APK
+        if: ${{ secrets.FPI_UPLOAD_KEYSTORE_BASE64 != '' && secrets.FPI_UPLOAD_STORE_PASSWORD != '' && secrets.FPI_UPLOAD_KEY_ALIAS != '' && secrets.FPI_UPLOAD_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FPI-Android-production
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
 
-      - name: Upload APK artifact
+      - name: Upload debug APK
+        if: ${{ secrets.FPI_UPLOAD_KEYSTORE_BASE64 == '' || secrets.FPI_UPLOAD_STORE_PASSWORD == '' || secrets.FPI_UPLOAD_KEY_ALIAS == '' || secrets.FPI_UPLOAD_KEY_PASSWORD == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: FPI-Android-debug
