@@ -74,7 +74,7 @@ check("50 Supabase config contains no service-role credential assignment",()=>la
 check("51 PWA manifest has app name",()=>assert.match(manifest.name,/Farmer/i));
 check("52 PWA manifest has standalone display mode",()=>assert.equal(manifest.display,"standalone"));
 check("53 PWA manifest has relative start URL",()=>assert.equal(manifest.start_url,"./"));
-check("54 PWA manifest has icon declaration",()=>assert.ok(manifest.icons?.some(x=>x.src==="icon.svg")));
+check("54 PWA manifest has official FPI logo icon declaration",()=>assert.ok(manifest.icons?.some(x=>x.src==="fpi-logo.png")));
 check("55 service worker defines a versioned cache",()=>has(sw,/const V=["'][^"']+["']/));
 check("56 service worker precaches the app shell",()=>has(sw,/c\.addAll\(SHELL\)/));
 check("57 service worker removes old cache versions",()=>has(sw,/caches\.delete\(x\)/));
@@ -120,6 +120,6 @@ check("96 admin page includes accessible live status region",()=>has(admin,/role
 check("97 no obvious private service-role key appears in main page",()=>lacks(index,/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/));
 check("98 no obvious private service-role key appears in admin page",()=>lacks(admin,/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/));
 check("99 public config is loaded by admin page",()=>has(admin,/<script src="config\.js"><\/script>/i));
-check("100 all required source files exist",()=>["index.html","admin.html","config.js","manifest.webmanifest","sw.js","capacitor.config.json","package.json","scripts/build-web.js","supabase-schema.sql","supabase-stage2.sql","supabase-stage3.sql","supabase-stage4.sql"].forEach(p=>assert.ok(fs.existsSync(p),p)));
+check("100 all required source files exist",()=>["index.html","admin.html","config.js","manifest.webmanifest","fpi-logo.png","sw.js","capacitor.config.json","package.json","scripts/build-web.js","supabase-schema.sql","supabase-stage2.sql","supabase-stage3.sql","supabase-stage4.sql"].forEach(p=>assert.ok(fs.existsSync(p),p)));
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed (100 total).\n");
 if(failed) process.exitCode=1;
