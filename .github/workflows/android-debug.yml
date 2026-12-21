@@ -54,20 +54,25 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Sync Capacitor assets
+        run: npx cap sync android
+
       - name: Apply official FPI launcher icon
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y imagemagick
           RES=android/app/src/main/res
+          # Remove adaptive-icon templates that can keep showing the generic Capacitor mark.
+          rm -rf "$RES/mipmap-anydpi-v26"
           for spec in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             density="${spec%%:*}"
             pixels="${spec##*:}"
             mkdir -p "$RES/mipmap-$density"
-            convert fpi-logo.png -resize "${pixels}x${pixels}" -background white -gravity center -extent "${pixels}x${pixels}" "$RES/mipmap-$density/ic_launcher.png"
+            convert fpi-logo.png -thumbnail "${pixels}x${pixels}" -background white -gravity center -extent "${pixels}x${pixels}" "$RES/mipmap-$density/ic_launcher.png"
             cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
-            foreground=$((pixels * 108 / 48))
-            convert fpi-logo.png -resize "${foreground}x${foreground}" -background white -gravity center -extent "${foreground}x${foreground}" "$RES/mipmap-$density/ic_launcher_foreground.png"
           done
+          # Confirm the Android manifest points to the branded launcher resource.
+          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
 
       - name: Confirm standard Android SDK configuration
         run: |
@@ -75,9 +80,6 @@ jobs:
           grep -E 'minSdkVersion|compileSdkVersion|targetSdkVersion' android/variables.gradle
           grep -Eq 'minSdkVersion = 23' android/variables.gradle
           grep -Eq 'targetSdkVersion = 35' android/variables.gradle
-
-      - name: Sync Capacitor project
-        run: npx cap sync android
 
       - name: Build debug APK
         run: |
