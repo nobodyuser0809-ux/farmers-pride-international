@@ -7,6 +7,7 @@ const html = fs.readFileSync("admin.html", "utf8");
 const customer = fs.readFileSync("index.html", "utf8");
 const manifest = JSON.parse(fs.readFileSync("admin.webmanifest", "utf8"));
 const adminRoute = fs.readFileSync("admin/index.html", "utf8");
+const customerBuild = fs.readFileSync("scripts/build-web.js", "utf8");
 const match = html.match(/const cell=v=>\{([\s\S]*?)\};\s*const content=/);
 assert.ok(match, "CSV cell encoder must exist");
 const cell = vm.runInNewContext("(v => {" + match[1] + "})");
@@ -27,6 +28,7 @@ assert.match(html, /setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),1000\)/, "down
 assert.match(html, /document\.body\.appendChild\(a\)/, "download anchor should be attached for mobile browser compatibility");
 assert.doesNotMatch(customer, /onclick="openAdmin\(\)"|href="admin\.html"/, "customer app must not expose an admin login shortcut");
 assert.doesNotMatch(customer, /function openAdmin\(/, "customer app must not route customers into the admin workspace");
+assert.doesNotMatch(customerBuild, /"admin\.html"/, "the customer APK bundle must not include the staff login page");
 assert.match(customer, /growing digital platform/, "customer copy must describe FPI as a growing platform");
 assert.match(customer, /Dumela! Welcome to Farmer’s Pride International/, "Sadi welcome speech must introduce the real FPI platform");
 assert.match(customer, /official FPI moringa farmer buying prices/i, "published farmer buying prices must be shown with their correct context");
