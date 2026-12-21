@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#174b2b"><title>FPI Administration</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#183321;background:#f2f6ef;--green:#246b3b;--line:#dce6da;--muted:#627366}
-*{box-sizing:border-box}body{margin:0}header{background:#174b2b;color:white;padding:16px max(16px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}main{max-width:1100px;margin:auto;padding:18px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.hidden{display:none!important}input,select,button{font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px}input,select{max-width:100%;background:white;color:#183321}button{cursor:pointer;background:var(--green);color:white;border:0;font-weight:650}.secondary{background:#e8f1e7;color:#205b32}.danger{background:#a52b2b}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:170px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:#174b2b}.muted{color:var(--muted)}.stat{font-size:24px;font-weight:800}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted)}td{font-size:14px}.status{min-width:120px}.payment-method{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.payment-method label{font-weight:600}.payment-method input[type=checkbox]{width:auto}.notice{padding:10px;background:#fff5d9;border-radius:8px;color:#5a430d}.error{color:#a52b2b}.success{color:#246b3b}small{color:var(--muted)}label{display:block;font-weight:650;margin:8px 0 4px}
+*{box-sizing:border-box}body{margin:0}header{background:#174b2b;color:white;padding:16px max(16px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}main{max-width:1100px;margin:auto;padding:18px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.hidden{display:none!important}input,select,button{font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px}input,select{max-width:100%;background:white;color:#183321}button{cursor:pointer;background:var(--green);color:white;border:0;font-weight:650}.secondary{background:#e8f1e7;color:#205b32}.danger{background:#a52b2b}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:170px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:#174b2b}.muted{color:var(--muted)}.stat{font-size:24px;font-weight:800}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted)}td{font-size:14px}.status{min-width:120px}.payment-method{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.payment-method label{font-weight:600}.payment-method input[type=checkbox]{width:auto}.notice{padding:10px;background:#fff5d9;border-radius:8px;color:#5a430d}.error{color:#a52b2b}.success{color:#246b3b}small{color:var(--muted)}label{display:block;font-weight:650;margin:8px 0 4px}.admin-cal{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:#fbfdf9}.admin-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.admin-cal-grid button{padding:9px 2px;background:#edf4eb;color:#205b32;border-radius:8px}.admin-cal-grid button.selected{background:#246b3b;color:white}.admin-cal-grid .weekday{font-size:12px;color:var(--muted);padding:4px 0}.admin-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.admin-cal-head button{padding:6px 12px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
 </head>
@@ -35,7 +35,7 @@
 </div>
 <section data-studio-panel="events">
 <h3>Calendar events</h3>
-<form id="eventForm">
+<div class="admin-cal"><div class="admin-cal-head"><button type="button" class="secondary" id="adminCalPrev" aria-label="Previous month">‹</button><strong id="adminCalMonth">Choose event date</strong><button type="button" class="secondary" id="adminCalNext" aria-label="Next month">›</button></div><div id="adminCalGrid" class="admin-cal-grid" aria-label="Choose a calendar date"></div><small>Tap a day to set the event start date. You can still change the time below.</small></div><form id="eventForm">
 <input type="hidden" id="eventId">
 <label>Event title</label><input id="eventTitle" maxlength="160" required style="width:100%">
 <label>Description</label><textarea id="eventDescription" maxlength="3000" style="width:100%;min-height:70px"></textarea>
@@ -277,6 +277,28 @@ async function studioRefresh(){
  $("announcementList").innerHTML=an.map(x=>studioCard(safe(x.title),new Date(x.published_at).toLocaleString(),'<p>'+safe(x.message)+'</p>')).join("");
 }
 function studioMsg(id,text,cls){message(id,text,cls||"muted")}
+let adminCalMonth=new Date();adminCalMonth.setDate(1);
+function localDateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function renderAdminCalendar(){
+ const grid=$("adminCalGrid");if(!grid)return;
+ $("adminCalMonth").textContent=adminCalMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ grid.innerHTML=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>'<span class="weekday">'+x+'</span>').join("");
+ const first=new Date(adminCalMonth.getFullYear(),adminCalMonth.getMonth(),1).getDay();
+ const count=new Date(adminCalMonth.getFullYear(),adminCalMonth.getMonth()+1,0).getDate();
+ for(let i=0;i<first;i++)grid.insertAdjacentHTML("beforeend","<span></span>");
+ const selected=$("eventStart").value?$("eventStart").value.slice(0,10):"";
+ for(let day=1;day<=count;day++){
+  const d=new Date(adminCalMonth.getFullYear(),adminCalMonth.getMonth(),day),key=localDateKey(d);
+  const b=document.createElement("button");b.type="button";b.textContent=day;b.className=key===selected?"selected":"";
+  b.setAttribute("aria-label","Choose "+d.toLocaleDateString());
+  b.addEventListener("click",()=>{const old=$("eventStart").value,time=old&&old.includes("T")?old.slice(11,16):"09:00";$("eventStart").value=key+"T"+time;renderAdminCalendar();$("eventStart").focus();});
+  grid.appendChild(b);
+ }
+}
+$("adminCalPrev").addEventListener("click",()=>{adminCalMonth.setMonth(adminCalMonth.getMonth()-1);renderAdminCalendar();});
+$("adminCalNext").addEventListener("click",()=>{adminCalMonth.setMonth(adminCalMonth.getMonth()+1);renderAdminCalendar();});
+$("eventStart").addEventListener("change",()=>{const v=$("eventStart").value;if(v){const d=new Date(v);adminCalMonth=new Date(d.getFullYear(),d.getMonth(),1);}renderAdminCalendar();});
+renderAdminCalendar();
 function clearStudioForm(prefix){
  const form=$(prefix+"Form");if(form)form.reset();
  const id=$(prefix+"Id");if(id)id.value="";
@@ -285,7 +307,7 @@ $("contentStudio").querySelectorAll("[data-studio-tab]").forEach(btn=>btn.addEve
  $("contentStudio").querySelectorAll("[data-studio-tab]").forEach(b=>b.className=b===btn?"":"secondary");
  $("contentStudio").querySelectorAll("[data-studio-panel]").forEach(p=>p.classList.toggle("hidden",p.dataset.studioPanel!==btn.dataset.studioTab));
 }));
-$("eventClear").addEventListener("click",()=>clearStudioForm("event"));
+$("eventClear").addEventListener("click",()=>{clearStudioForm("event");renderAdminCalendar();});
 $("knowledgeClear").addEventListener("click",()=>clearStudioForm("knowledge"));
 $("productClear").addEventListener("click",()=>{clearStudioForm("product");$("productPreview").style.display="none";});
 $("eventForm").addEventListener("submit",async e=>{
@@ -336,7 +358,7 @@ $("contentStudio").addEventListener("click",async e=>{
   const del=b.dataset["del"+kind[0].toUpperCase()+kind.slice(1)];
   if(edit){
    const {data,error}=await client.from(table).select("*").eq("id",edit).single();if(error)continue;
-   if(kind==="event"){$("eventId").value=data.id;$("eventTitle").value=data.title;$("eventDescription").value=data.description;$("eventStart").value=new Date(data.starts_at).toISOString().slice(0,16);$("eventEnd").value=data.ends_at?new Date(data.ends_at).toISOString().slice(0,16):"";$("eventLocation").value=data.location;$("eventPublished").checked=data.published;}
+   if(kind==="event"){$("eventId").value=data.id;$("eventTitle").value=data.title;$("eventDescription").value=data.description;$("eventStart").value=new Date(data.starts_at).toISOString().slice(0,16);renderAdminCalendar();$("eventEnd").value=data.ends_at?new Date(data.ends_at).toISOString().slice(0,16):"";$("eventLocation").value=data.location;$("eventPublished").checked=data.published;}
    if(kind==="knowledge"){$("knowledgeId").value=data.id;$("knowledgeTitle").value=data.title;$("knowledgeCategory").value=data.category;$("knowledgeBody").value=data.body;$("knowledgePublished").checked=data.published;}
    if(kind==="product"){$("productId").value=data.id;$("productName").value=data.name;$("productDescription").value=data.description;$("productPrice").value=data.price??"";$("productCurrency").value=data.currency;$("productCategory").value=data.category;$("productAvailable").checked=data.available;$("productPublished").checked=data.published;if(data.image_url){$("productPreview").src=data.image_url;$("productPreview").style.display="block";}}
    const tab=kind==="event"?"events":kind==="knowledge"?"knowledge":"products";$("contentStudio").querySelector('[data-studio-tab="'+tab+'"]').click();return;
