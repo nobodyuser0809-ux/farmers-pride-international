@@ -36,36 +36,74 @@ let client=null, currentUser=null, currentRole=null, enteringUserId=null, sectio
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const statusOptions=s=>["new","contacted","closed"].map(x=>'<option value="'+x+'" '+(s===x?'selected':'')+'>'+x+'</option>').join("");
 function message(id,t,cls=""){const e=$(id);e.textContent=t;e.className=cls;}
+let authSubscription=null;
 async function start(){
- if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){message("loginMsg","Admin portal is not configured yet. Add the Supabase URL and anon key to config.js.");return;}
- client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- const {data:{session}}=await client.auth.getSession();if(session)await enter(session.user);
- client.auth.onAuthStateChange((_event,session)=>{
-  // Supabase holds an internal auth lock while this callback runs. Defer all
-  // database work until the callback has returned to avoid a login deadlock.
-  setTimeout(()=>{if(session)void enter(session.user);else leave();},0);
- });
+ if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){message("loginMsg","Admin portal is not configured. Check config.js and the Supabase client connection.","error");return;}
+ try{
+  client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  if(data?.session)await enter(data.session.user);
+  const {data:listener}=client.auth.onAuthStateChange((_event,session)=>{
+   // Do not await Supabase calls while its auth lock is held.
+   setTimeout(()=>{if(session)void enter(session.user);else leave();},0);
+  });
+  authSubscription=listener?.subscription||null;
+ }catch(err){
+  console.error("FPI admin startup failed",err);
+  message("loginMsg","Could not connect to the admin service. Check your internet connection and try again.","error");
+ }
 }
 async function enter(user){
+ if(!user?.id)return;
  if(currentUser?.id===user.id && !$("dashboard").classList.contains("hidden"))return;
  if(enteringUserId===user.id)return;
  enteringUserId=user.id;
- currentUser=user;
- let {data:roleRow,error}=await client.from("user_roles").select("role").eq("user_id",user.id).maybeSingle();
- if(error){enteringUserId=null;message("loginMsg","Could not verify your account role. Contact the system administrator.");await client.auth.signOut();return;}
- currentRole=roleRow?.role||null;
- if(!currentRole){const {data:admin}=await client.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();if(admin)currentRole="admin";}
- if(!["admin","staff"].includes(currentRole)){enteringUserId=null;message("loginMsg","This account has no FPI staff permission.");await client.auth.signOut();return;}
- $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");
- $("identity").textContent=user.email||"Signed in";enteringUserId=null;$("role").textContent=currentRole.toUpperCase()+" ACCESS";await loadAll();
+ try{
+  const {data:roleRow,error}=await client.from("user_roles").select("role").eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  currentRole=roleRow?.role||null;
+  if(!currentRole){
+   const {data:admin,error:adminError}=await client.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
+   if(adminError)throw adminError;
+   if(admin)currentRole="admin";
+  }
+  if(!["admin","staff"].includes(currentRole)){
+   currentUser=null;currentRole=null;enteringUserId=null;
+   message("loginMsg","This account is signed in but has no FPI staff permission. Ask an existing administrator to grant access.","error");
+   await client.auth.signOut();
+   return;
+  }
+  currentUser=user;
+  $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");
+  $("identity").textContent=user.email||"Signed in";$("role").textContent=currentRole.toUpperCase()+" ACCESS";
+  await loadAll();
+ }catch(err){
+  console.error("FPI admin access check failed",err);
+  currentUser=null;currentRole=null;
+  message("loginMsg","Could not verify FPI staff access. Please retry; if it continues, contact the system administrator.","error");
+  await client.auth.signOut();
+ }finally{enteringUserId=null;}
 }
-function leave(){currentUser=null;currentRole=null;enteringUserId=null;records=[];$("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");}
+function leave(){
+ currentUser=null;currentRole=null;enteringUserId=null;records=[];window.fpiData=null;
+ $("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");
+}
 async function loadAll(){
  message("tableMsg","Loading records…");
- const [f,e]=await Promise.all([client.from("farmers").select("*").order("created_at",{ascending:false}).limit(500),client.from("enquiries").select("*").order("created_at",{ascending:false}).limit(500)]);
- if(f.error||e.error){message("tableMsg","Could not load records: "+(f.error?.message||e.error?.message),"error");return;}
- $("farmerCount").textContent=f.data.length;$("enquiryCount").textContent=e.data.length;$("newCount").textContent=[...f.data,...e.data].filter(x=>x.status==="new").length;
- window.fpiData={farmers:f.data,enquiries:e.data};render();
+ try{
+  const [f,e]=await Promise.all([
+   client.from("farmers").select("*").order("created_at",{ascending:false}).limit(500),
+   client.from("enquiries").select("*").order("created_at",{ascending:false}).limit(500)
+  ]);
+  if(f.error||e.error)throw (f.error||e.error);
+  $("farmerCount").textContent=f.data.length;$("enquiryCount").textContent=e.data.length;
+  $("newCount").textContent=[...f.data,...e.data].filter(x=>x.status==="new").length;
+  window.fpiData={farmers:f.data,enquiries:e.data};render();
+ }catch(err){
+  console.error("FPI admin data load failed",err);
+  message("tableMsg","Could not load records. Check your connection and staff permissions, then refresh.","error");
+ }
 }
 function render(){
  const all=window.fpiData?.[section]||[],q=$("search").value.toLowerCase(),st=$("filter").value;
@@ -86,13 +124,14 @@ function render(){
  document.querySelectorAll("[data-delete]").forEach(el=>el.addEventListener("click",()=>deleteRecord(el.dataset.delete)));
 }
 async function changeStatus(id,status){
+ if(!currentUser||!["admin","staff"].includes(currentRole))return;
  const fn=section==="farmers"?"fpi_set_farmer_status":"fpi_set_enquiry_status";
  const {error}=await client.rpc(fn,{record_id:id,new_status:status});
  if(error){message("tableMsg","Status update failed: "+error.message,"error");await loadAll();return;}
  message("tableMsg","Status updated.","success");await loadAll();
 }
 async function deleteRecord(id){
- if(currentRole!=="admin")return;
+ if(!currentUser||currentRole!=="admin")return;
  if(!confirm("Delete this record permanently?"))return;
  if(!confirm("Final confirmation: this cannot be undone. Delete it?"))return;
  const table=section==="farmers"?"farmers":"enquiries";
