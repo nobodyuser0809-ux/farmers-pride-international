@@ -17,7 +17,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1,h2,h3,.brand{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-weight:800;line-height:1.15;margin:0 0 8px}
 h2{font-size:22px}h3{font-size:17px}p{margin:0 0 8px}.m{color:var(--mute);font-size:14px}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
-.brand{color:var(--g);font-size:19px;margin:0;display:flex;align-items:center;gap:9px}.brand-logo{width:38px;height:38px;object-fit:contain;border-radius:50%;background:#fff;flex:none}
+.brand{color:var(--g);font-size:19px;margin:0;display:flex;align-items:center;gap:9px}.brand-logo{width:44px;height:44px;object-fit:contain;border-radius:12px;background:#fff;padding:2px;flex:none}
 button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 .btn{background:var(--g);color:var(--on);border:0;border-radius:10px;padding:10px 16px;font-weight:700}
 a.btn{text-decoration:none;display:inline-block}.btn.alt{background:var(--g2);color:var(--g)}
@@ -144,7 +144,7 @@ input,select,textarea{border-radius:12px}
 <script src="config.js"></script>
 </head>
 <body>
-<header><span class="brand"><img class="brand-logo" src="fpi-logo.png" alt="Farmer’s Pride International logo">Farmer’s Pride</span><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></header>
+<header><span class="brand"><img class="brand-logo" src="fpi-logo.png" alt="Farmer’s Pride International logo">Farmer’s Pride</span><div class="row" style="gap:8px"><button class="btn alt" onclick="openAccount()">Account</button><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></div></header>
 <main>
 <section class="view" id="home">
 <div class="hero"><h1>Grown by Botswana’s farmers, made for your table.</h1>
@@ -162,7 +162,7 @@ input,select,textarea{border-radius:12px}
 </div>
 <div class="card"><h3>Your purchase supports farmers</h3><p class="m">Orders support rural women and smallholder farmers in FPI’s agriculture-based clusters.</p></div>
 <div class="card"><h3>Learn moringa</h3><p class="m">Life cycle, pests and diseases, and health benefits in plain language.</p><a class="btn alt" href="#learn">Start learning</a></div>
-<div class="card"><h3>Need help?</h3><p class="m">Call FPI or use the FPI Guide for general platform information.</p><a class="btn alt" href="#help">Open help</a></div>
+<div class="card"><h3>Need help?</h3><p class="m">Call FPI or ask Sadi for general platform information.</p><a class="btn alt" href="#help">Open help</a></div>
 <div class="card"><h3>Meet the farmers</h3><p class="m">Stories, growing clusters and batch tracing, from field to pack.</p><a class="btn alt" href="#farmers">See impact</a></div>
 <p class="m">Demo app: products, prices, dates and payments are illustrative until FPI confirms them.</p>
 </section>
@@ -203,6 +203,7 @@ input,select,textarea{border-radius:12px}
 
 <section class="view" id="weather">
 <h2>FPI Weather Centre</h2>
+<div class="card"><h3>Weather at my location</h3><p class="m">Allow location access for a local forecast. Your coordinates are not saved to your account.</p><button class="btn" onclick="requestFpiLocation()">Use my location</button><p id="myWeatherStatus" class="m" role="status">Location permission has not been requested.</p><div id="myWeatherResult"></div></div>
 <p class="m">A farmer-focused weather service for Botswana. Explore local conditions, rainfall outlooks and practical field guidance.</p>
 <div class="weather-summary card"><div class="row"><div><h3 style="margin:0">Botswana farming weather</h3><p class="m" id="weatherUpdated">Live data loads when you open this page.</p></div><button class="btn alt" id="weatherRefresh" onclick="loadFpiWeather()">↻ Refresh</button></div><div id="weatherStatus" class="status-note" style="margin-top:10px">Connecting to the weather service…</div></div>
 <div class="card"><div class="row"><h3 style="margin:0">Live rain radar</h3><span class="m">RainViewer radar tiles</span></div><div class="row" style="margin:8px 0"><button class="btn" id="radarToggle" onclick="toggleFpiRadar()">▶ Show rain radar</button><span class="m" id="radarStatus">Radar is off to save mobile data.</span></div><div id="fpiWeatherMap" role="application" aria-label="Interactive weather and live precipitation radar map across Botswana"></div><p class="m" style="margin-top:8px">When enabled, the coloured overlay shows the latest available precipitation radar frame; it is not a forecast. Tap a location marker for current conditions. Base map © OpenStreetMap · Radar © RainViewer.</p></div>
@@ -225,7 +226,7 @@ input,select,textarea{border-radius:12px}
 <details><summary>How does delivery work?</summary><p class="m">Delivery methods, fees and collection arrangements must be confirmed directly with FPI before an order is placed.</p></details>
 <details><summary>Can I get a refill every month?</summary><p class="m">Recurring orders are not active in this demo. Ask FPI about future subscription or refill availability.</p></details>
 <details><summary>Do you sell in bulk?</summary><p class="m">Yes. Call or message us for samples, wholesale prices and export quotes.</p></details></div>
-<button class="btn" onclick="openGuide()">Ask FPI Guide</button></section>
+<button class="btn" onclick="openGuide()">Talk to Sadi</button></section>
 <section class="view" id="business"><h2>Wholesale &amp; partnerships</h2><div class="status-note">Independent platform demo. Product listings, prices, stock, checkout and order handling are illustrative until FPI confirms the catalogue and a secure production commerce service is connected.</div><p class="m">For pharmacies, spas, hotels, retailers and exporters. FPI confirms final prices, minimum orders and supply terms.</p>
 <div class="card"><h3>Illustrative volume tiers</h3><div class="tiers"><div><b>Starter</b>10–49 units</div><div><b>Growth</b>50–199 units</div><div><b>Partner</b>200+ units</div></div><p class="m" style="margin:0">Compliance and product documents are shared on request once FPI supplies them.</p></div>
 <div class="card"><h3>Ask for samples or a quote</h3><form id="bf"><label class="f">Business<input required placeholder="Business name"></label><label class="f">Your name<input required placeholder="Full name"></label><label class="f">Phone or email<input required placeholder="How can we reach you?"></label><label class="f">I need<select><option>Samples</option><option>Wholesale price list</option><option>Freight or export quote</option><option>Compliance documents</option></select></label><label class="f">Interested in<select><option>Moringa powder</option><option>Tea and capsules</option><option>Skincare and seed oil</option><option>Fortified porridge</option><option>Multiple products</option></select></label><label class="f" style="font-weight:400"><input type="checkbox" required style="width:auto"> I agree that FPI may use these details to respond to my business enquiry. <a href="#platform-info">Privacy information</a>.</label><button class="btn" style="width:100%">Send enquiry</button><p class="ok" id="bo" role="status"></p></form></div></section>
@@ -238,23 +239,24 @@ input,select,textarea{border-radius:12px}
 </main>
 
 <nav><a href="#home"><b>🏠</b>Home</a><a href="#shop"><b>🛍️</b>Shop</a><a href="#learn"><b>🌱</b>Learn</a><a href="#weather"><b>🌦️</b>Weather</a><a href="#workshops"><b>📅</b>Workshops</a><a href="#help"><b>☎️</b>Help</a></nav>
-<button class="fab" onclick="openGuide()">FPI Guide</button>
+<button class="fab" onclick="openGuide()">Sadi</button>
 
+<div class="sheet" id="accountS" role="dialog" aria-modal="true" aria-label="Customer account" onclick="if(event.target==this)closeS()"><div><div class="row"><h2>Customer account</h2><button class="q" onclick="closeS()">✕</button></div><p class="m">Create an FPI customer account or sign in.</p><form id="accountForm"><label>Email</label><input id="accountEmail" type="email" required><label>Password</label><input id="accountPassword" type="password" minlength="10" required><div class="row"><button type="submit">Sign in</button><button type="button" onclick="customerSignUp()">Create account</button></div><button type="button" class="btn alt" onclick="customerReset()">Forgot password?</button><p id="accountMessage" class="m" role="status"></p><p id="accountIdentity"></p><button type="button" class="btn alt" onclick="customerSignOut()">Sign out</button></form></div></div>
 <div class="sheet" id="cartS" role="dialog" aria-modal="true" aria-label="Your cart" onclick="if(event.target==this)closeS()"><div>
 <div id="form"><div class="row"><h2 style="margin:0">Your cart</h2><button class="q" onclick="closeS()" aria-label="Close">✕</button></div>
 <div id="items"></div>
 <div id="opts"><p class="m">Recurring orders are not enabled in this demo.</p>
 <label class="m" for="ship">Delivery</label><select id="ship" onchange="tot()" disabled></select></div>
 <h3>Your details</h3><input id="nm" placeholder="Full name"><input id="ph" type="tel" placeholder="Phone (used for mobile money and confirmation)"><input id="em" type="email" placeholder="Email (optional)">
-<h3>Payment preference (demo only)</h3><p class="m">Not connected — selecting a preference does not take payment.</p><p class="m">Local (BWP)</p><div class="pay" id="payL"></div><p class="m">International</p><div class="pay" id="payI"></div>
+<h3>Choose a payment method</h3><p class="m">Payment instructions are managed by FPI administrators. Transfers are confirmed by the FPI team; the app does not automatically verify mobile money, bank or crypto payments.</p><div id="paymentChoices"><p class="m">Loading payment methods…</p></div><div id="paymentInstructions" class="status-note" hidden></div>
 <div id="tt"></div><p class="status-note">Demo checkout only: no payment is taken and no order is sent to FPI. A secure backend, verified product catalogue, inventory, delivery rules and payment provider must be connected before launch.</p>
 <button class="btn" style="width:100%" onclick="place()">Place order</button><p class="m" id="err" role="alert" style="margin-top:8px"></p></div>
 <div id="done" hidden></div></div></div>
 
-<div class="sheet" id="guideS" role="dialog" aria-modal="true" aria-label="FPI information guide" onclick="if(event.target==this)closeS()"><div>
-<div class="row"><h2 style="margin:0">FPI Guide</h2><button class="q" onclick="closeS()" aria-label="Close">✕</button></div>
+<div class="sheet" id="guideS" role="dialog" aria-modal="true" aria-label="Sadi assistant" onclick="if(event.target==this)closeS()"><div>
+<div class="row"><h2 style="margin:0">Sadi</h2><button class="q" onclick="closeS()" aria-label="Close">✕</button></div>
 <div id="chat"></div><div class="chips" id="sug"></div>
-<div class="row" style="flex-wrap:nowrap"><input id="ci" placeholder="Ask about moringa, orders, workshops" style="margin:0"><button class="btn" onclick="ask()">Send</button></div></div></div>
+<div class="row" style="flex-wrap:nowrap"><input id="ci" placeholder="Ask Sadi about farming, products or FPI" style="margin:0"><button class="btn" onclick="ask()">Send</button></div></div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
@@ -292,7 +294,7 @@ const KB=[
 [/bulk|wholesale|pharmac|spa|export|quote|sample/,"For wholesale, partnership or export enquiries, contact FPI directly. Prices, product specifications and supply terms must be confirmed by FPI."],
 [/call|phone|help|contact|whatsapp|email|human/,"Open Help to call or email the official FPI contact details shown there."]];
 // FPI Guide is a local FAQ helper, not a connected AI model. A production AI service requires a protected backend.
-const FPI_GUIDE={reply(t){t=t.toLowerCase();const k=KB.find(k=>k[0].test(t));return k?k[1]:"I can help explain FPI’s RUAIPP and Agriculture-Based Clusters, moringa growing, the demo shop, workshops or support. For official details, visit farmersprideinternational.org or contact FPI."}};
+const SADI={reply(t){t=t.toLowerCase();const k=KB.find(k=>k[0].test(t));return k?k[1]:"I can help explain FPI’s RUAIPP and Agriculture-Based Clusters, moringa growing, the demo shop, workshops or support. For official details, visit farmersprideinternational.org or contact FPI."}};
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>"P"+n.toFixed(2),esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -319,6 +321,20 @@ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=ym+"-"+String(d).padStar
 $("#cal").innerHTML=h;
 $("#wl").innerHTML=ws.length?ws.map(w=>`<div class="card row"><div class="row" style="flex-wrap:nowrap"><div class="date">${new Date(w.d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</div><div><h3 style="margin:0">${w.n}</h3><p class="m" style="margin:0">${w.t}, ${w.v}</p></div></div><div class="row"><b>${fmt(w.p)}</b><button class="btn" onclick="add('${w.id}')">Book seat</button></div></div>`).join(""):`<p class="m">No workshops this month. Use the arrows to see other months.</p>`}
 
+
+let fpiClient=null,fpiUser=null,fpiPaymentMethods=[];
+function fpiSupabase(){const c=window.FPI_CONFIG||{};if(!window.supabase||!c.supabaseUrl||!c.supabaseAnonKey)throw Error("FPI account service is not configured.");if(!fpiClient)fpiClient=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return fpiClient}
+async function initCustomerAuth(){try{const c=fpiSupabase(),r=await c.auth.getSession();fpiUser=r.data.session?.user||null;c.auth.onAuthStateChange((_e,ss)=>{fpiUser=ss?.user||null;$("#accountIdentity").textContent=fpiUser?"Signed in as "+fpiUser.email:""})}catch(e){console.warn(e)}}
+function openAccount(){closeS();$("#accountS").classList.add("on")}
+async function customerSignUp(){const email=$("#accountEmail").value.trim(),password=$("#accountPassword").value;if(password.length<10){$("#accountMessage").textContent="Use at least 10 characters.";return}try{const r=await fpiSupabase().auth.signUp({email,password});if(r.error)throw r.error;$("#accountMessage").textContent=r.data.session?"Account created.":"Check your email to confirm your account."}catch(e){$("#accountMessage").textContent=e.message||"Sign-up failed."}}
+async function customerReset(){const email=$("#accountEmail").value.trim();if(!email){$("#accountMessage").textContent="Enter your email first.";return}try{const r=await fpiSupabase().auth.resetPasswordForEmail(email);if(r.error)throw r.error;$("#accountMessage").textContent="If the account exists, a reset email has been sent."}catch(e){$("#accountMessage").textContent=e.message||"Reset failed."}}
+async function customerSignOut(){await fpiSupabase().auth.signOut();fpiUser=null;$("#accountIdentity").textContent="Signed out."}
+$("#accountForm").addEventListener("submit",async e=>{e.preventDefault();try{const r=await fpiSupabase().auth.signInWithPassword({email:$("#accountEmail").value.trim(),password:$("#accountPassword").value});if(r.error)throw r.error;$("#accountMessage").textContent="Signed in."}catch(err){$("#accountMessage").textContent=err.message||"Sign-in failed."}});
+async function loadPaymentMethods(){try{const r=await fpiSupabase().from("payment_settings").select("methods").eq("id","default").maybeSingle();if(r.error)throw r.error;fpiPaymentMethods=(r.data?.methods||[]).filter(x=>x.enabled&&x.name);renderPaymentMethods()}catch(e){console.warn(e);$("#paymentChoices").textContent="Payment methods are being configured. Contact FPI."}}
+function renderPaymentMethods(){const h=$("#paymentChoices");if(!fpiPaymentMethods.length){h.textContent="No payment methods published yet. Contact FPI.";return}h.innerHTML=fpiPaymentMethods.map((m,i)=>"<label class='card' style='display:block'><input type='radio' name='pm' value='"+esc(m.name)+"' "+(i===0?"checked":"")+" onchange='showPaymentInstructions(this.value)'> <b>"+esc(m.name)+"</b><p class='m'>"+esc(m.account_name||"")+"</p></label>").join("");showPaymentInstructions(fpiPaymentMethods[0].name)}
+function showPaymentInstructions(n){const m=fpiPaymentMethods.find(x=>x.name===n),b=$("#paymentInstructions");if(!m){b.hidden=true;return}b.hidden=false;b.innerHTML="<b>Payment instructions</b><p>"+esc(m.account_name||"")+"</p><p>"+esc(m.account_number||"")+"</p><p>"+esc(m.instructions||"Contact FPI.")+"</p>"}
+function requestFpiLocation(){const st=$("#myWeatherStatus"),out=$("#myWeatherResult");if(!navigator.geolocation){st.textContent="Location is unsupported. Select a town in the weather list.";return}st.textContent="Requesting permission…";navigator.geolocation.getCurrentPosition(async p=>{st.textContent="Loading your local forecast…";try{const u="https://api.open-meteo.com/v1/forecast?latitude="+p.coords.latitude+"&longitude="+p.coords.longitude+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=auto";const r=await fetch(u);if(!r.ok)throw Error();const d=await r.json(),c=d.current;out.innerHTML="<b>"+Math.round(c.temperature_2m)+"°C · "+esc(fpiWeatherCode(c.weather_code))+"</b><p class='m'>Feels like "+Math.round(c.apparent_temperature)+"°C · Humidity "+c.relative_humidity_2m+"% · Wind "+Math.round(c.wind_speed_10m)+" km/h</p>";st.textContent="Forecast loaded. Coordinates were not saved."}catch(e){st.textContent="Weather service unavailable. Try again."}},e=>{st.textContent=e.code===1?"Permission declined. Choose a town from the list.":"Location unavailable. Check device location settings."},{timeout:12000,maximumAge:600000})}
+
 function openCart(){$("#form").hidden=false;$("#done").hidden=true;$("#err").textContent="";items();$("#cartS").classList.add("on")}
 function closeS(){$$(".sheet").forEach(s=>s.classList.remove("on"))}
 function qty(id,n){const x=cart.find(c=>c.id==id);x.q+=n;if(x.q<1)cart=cart.filter(c=>c!=x);save();items()}
@@ -339,8 +355,8 @@ $("#done").innerHTML=`<h2>Order estimate ${ref}</h2><p>Thank you, ${esc(nm)}. Es
 cart=[];save()}
 
 function say(t,c){$("#chat").insertAdjacentHTML("beforeend",`<div class="msg ${c}">${esc(t)}</div>`);$("#chat").lastChild.scrollIntoView({block:"nearest"})}
-function ask(q){const i=$("#ci");q=(typeof q=="string"?q:i.value).trim();if(!q)return;i.value="";say(q,"me");setTimeout(()=>say(FPI_GUIDE.reply(q),"bot"),300)}
-function openGuide(){closeS();$("#guideS").classList.add("on");if(!$("#chat").children.length)say("Welcome to the FPI Guide. Ask about RUAIPP, Agriculture-Based Clusters, moringa or the app. I’m a demo helper; for official information visit the FPI website.","bot")}
+function ask(q){const i=$("#ci");q=(typeof q=="string"?q:i.value).trim();if(!q)return;i.value="";say(q,"me");setTimeout(()=>say(SADI.reply(q),"bot"),300)}
+function openGuide(){closeS();$("#guideS").classList.add("on");if(!$("#chat").children.length)say("Hi, I’m Sadi, your FPI assistant. I can help with moringa, FPI programmes, products and app support. I’m using FPI’s built-in knowledge for now; live AI chat needs a protected AI service.","bot")}
 
 function tab(i){$$(".lp").forEach((e,j)=>e.classList.toggle("on",i==j));$$("#lt .chip").forEach((e,j)=>e.classList.toggle("on",i==j))}
 
@@ -529,12 +545,11 @@ function route(){const h=location.hash.slice(1),v=V.includes(h)?h:"home";$$(".vi
 $("#call").href="tel:"+FPI.phone.replace(/[^+\d]/g,"");$("#wa").href="https://wa.me/"+FPI.wa;$("#mail").href="mailto:"+FPI.email;const live=true;$("#wa").hidden=!FPI.wa;$("#call").hidden=$("#mail").hidden=!live;$("#num").textContent=live?"Helpline: "+FPI.phone:"Official FPI contact number and email are displayed above.";
 
 $("#ship").innerHTML=SHIP.map((s,i)=>`<option value="${i}">${s[0]}, ${s[1]?fmt(s[1]):"Free"}</option>`).join("");
-const pay=(a,id)=>$(id).innerHTML=a.map(n=>`<label><input type="radio" name="pm" value="${n}">${n}</label>`).join("");
-pay(PL,"#payL");pay(PI,"#payI");$("#payL input").checked=true;
+loadPaymentMethods();
 $("#sug").innerHTML=["Benefits","How to take it","Workshops","Payment options","Delivery"].map(s=>`<button class="chip" onclick="ask('${s}')">${s}</button>`).join("");
 $("#ci").onkeydown=e=>{if(e.key=="Enter")ask()};
 addEventListener("hashchange",route);addEventListener("keydown",e=>{if(e.key=="Escape")closeS()});sent("#bf","#bo");sent("#mf","#mo");
-shop();cal();save();route();
+shop();cal();save();route();initCustomerAuth();
 </script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
 </body>
