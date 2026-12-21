@@ -146,7 +146,7 @@ input,select,textarea{border-radius:12px}
 <body>
 <header><span class="brand"><img class="brand-logo" src="fpi-logo.png" alt="Farmer’s Pride International logo">Farmer’s Pride</span><div class="row" style="gap:6px"><button class="btn alt" onclick="openAccount()">Account</button><button class="btn alt" onclick="openAdmin()">Admin</button><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></div></header>
 <main>
-<section class="view" id="home">
+<section class="view" id="home"><div id="announcementsFeed"></div>
 <div class="hero"><h1>Grown by Botswana’s farmers, made for your table.</h1>
 <p>Farmer’s Pride International (FPI), a subsidiary of Hunter’s Global Network Pty Ltd, connects agricultural knowledge, production, processing and markets through Agriculture Systems Integration. Moringa is an anchor crop within this wider development model.</p>
 <div class="status-note" style="max-width:560px;background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.25);color:#fff">A growing demo platform for Botswana’s moringa farmers, customers and partners.</div>
@@ -170,7 +170,7 @@ input,select,textarea{border-radius:12px}
 <section class="view" id="shop"><h2>FPI Products &amp; Market Access</h2><p class="m">Explore the crops and value-added product streams featured in FPI’s official market-access and moringa information. Product formats, specifications, certification, minimum quantities, prices and current availability must be confirmed directly with FPI.</p><p class="status-note">FPI in-app shop with provisional reference prices. Product availability, exact pack specifications and final selling prices must be confirmed by FPI before payment. Photos are illustrative reference images, not verified FPI stock photos.</p><div class="chips" id="cats"></div><div class="grid" id="grid"></div>
 <div class="card" style="margin-top:12px"><h3>Wholesale, samples &amp; export enquiries</h3><p class="m">Retailers, manufacturers, pharmacies, food and beverage businesses, cosmetic brands and international buyers can contact FPI for specifications, samples, pricing and supply discussions.</p><a class="btn alt" href="#business">Request a quotation</a></div><p class="m">See FPI’s <a href="https://www.farmersprideinternational.org/market-access" target="_blank" rel="noopener">official Market Access catalogue ↗</a> and <a href="https://www.farmersprideinternational.org/moringa" target="_blank" rel="noopener">Moringa value-chain overview ↗</a>.</p></section>
 
-<section class="view" id="learn"><h2>All about moringa</h2><div class="card"><h3>Moringa within FPI’s agriculture model</h3><p class="m">FPI identifies Moringa oleifera as an anchor crop within its RUAIPP and Agriculture-Based Clusters approach. The wider model links cultivation with farmer training, aggregation, processing, quality assurance and market access. Read FPI’s <a href="https://www.farmersprideinternational.org/moringa" target="_blank" rel="noopener">official moringa overview ↗</a>.</p></div>
+<section class="view" id="learn"><h2>All about moringa</h2><div id="managedKnowledge"></div><div class="card"><h3>Moringa within FPI’s agriculture model</h3><p class="m">FPI identifies Moringa oleifera as an anchor crop within its RUAIPP and Agriculture-Based Clusters approach. The wider model links cultivation with farmer training, aggregation, processing, quality assurance and market access. Read FPI’s <a href="https://www.farmersprideinternational.org/moringa" target="_blank" rel="noopener">official moringa overview ↗</a>.</p></div>
 <div class="card"><h3>Why FPI focuses on Moringa oleifera</h3><p class="m">FPI presents moringa as an anchor crop for its Rural and Urban Agriculture Innovative Production Programme (RUAIPP). Its Agriculture-Based Cluster model aims to connect growers with shared services, practical training, aggregation, processing, quality assurance and buyers. The aim is to retain more value locally instead of selling only raw crops.</p><p class="m">FPI describes moringa as a climate-resilient crop suited to warm and semi-arid settings when it is matched to local soil, water and management conditions. Young plants still need establishment care, suitable drainage and protection from cold or frost.</p></div>
 <div class="card"><h3>What can be produced from the tree?</h3><ul><li><b>Leaves:</b> fresh or dried leaves, leaf powder and tea-cut material.</li><li><b>Seeds:</b> seed oil (often called ben oil) and seed cake.</li><li><b>Pods and flowers:</b> food uses where harvested and handled appropriately.</li><li><b>Value-added routes:</b> food ingredients, cosmetics and personal-care ingredients, animal-feed inputs and agricultural by-products.</li></ul><p class="m">These are potential value-chain formats described in FPI material, not a promise that every item is currently manufactured or in stock. Confirm specifications, processing status and supply directly with FPI.</p></div>
 <div class="card"><h3>Growing and managing moringa</h3><ul><li><b>Site:</b> choose a sunny position with well-drained soil; avoid waterlogged ground.</li><li><b>Establishment:</b> water consistently while seedlings establish, then adapt irrigation to rainfall, soil and plant condition.</li><li><b>Pruning:</b> use appropriate formative pruning to encourage manageable branching and harvest access.</li><li><b>Harvest:</b> harvest leaves and pods at the right maturity for the intended product; keep harvested material clean and shaded.</li><li><b>Post-harvest:</b> dry leaves hygienically, protect them from moisture and contamination, and store in clean sealed packaging.</li><li><b>Field records:</b> record planting dates, inputs, harvest batches and handling so product origin and quality can be checked.</li></ul><p class="m">Local planting density, irrigation, pruning and harvest intervals should be confirmed with a qualified agricultural extension officer and FPI’s current field guidance.</p></div>
@@ -264,7 +264,7 @@ input,select,textarea{border-radius:12px}
 const FPI={phone:"+26773486149",wa:"",email:"info@farmerspride-int.org"};
 const SUB=0; // Shopify is not used; FPI shop and checkout interface are independent.
 const SHIP=[["Delivery to be confirmed with FPI",0]];
-const PRODUCTS=[
+let PRODUCTS=[
 {id:"p1",price:50,unit:"50g pack",img:"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",n:"Moringa Leaf Powder — 50g",c:"Moringa",e:"🌿",d:"Moringa leaves and milled leaf powder for food, nutrition and botanical ingredient markets.",u:"Provisional reference price: P50 for a 50g pack. Confirm stock, packaging and final price with FPI."},
 {id:"p1b",price:80,unit:"100g pack",img:"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",n:"Moringa Leaf Powder — 100g",c:"Moringa",e:"🌿",d:"Moringa leaf powder for food and botanical ingredient use.",u:"Provisional reference price: P80 for a 100g pack. Confirm stock, packaging and final price with FPI."},
 {id:"p2",price:121,unit:"bottle",img:"https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80",n:"Moringa Body Oil",c:"Moringa",e:"🫒",d:"Moringa seed oil for cosmetic, skincare and other suitable industrial applications.",u:"Provisional reference price: P121 per bottle. Bottle size, stock and final price must be confirmed with FPI."},
@@ -277,7 +277,7 @@ const PRODUCTS=[
 ,
 {id:"p9",price:45,unit:"seedling",img:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",n:"Moringa Seedling",c:"Plants",e:"🌱",d:"Moringa oleifera seedling for planting.",u:"Provisional reference price: P45 per seedling. Confirm size, availability and collection/delivery with FPI."}
 ];
-const WS=[
+let WS=[
 {id:"w1",n:"Moringa Farming Basics",d:"2027-01-01",t:"09:00–13:00",v:"Mmopane",p:500},
 {id:"w2",n:"Pests, Diseases & Soil Health",d:"2027-02-06",t:"09:00–13:00",v:"Kgatleng cluster",p:250},
 {id:"w3",n:"Harvesting, Drying & Processing",d:"2027-02-27",t:"09:00–13:00",v:"Mmopane",p:300},
@@ -301,7 +301,7 @@ const SADI_CONFIG={
 };
 const SADI={reply(t){t=t.toLowerCase();const k=KB.find(k=>k[0].test(t));return k?k[1]:"I can help with moringa growing, soil health, pests, FPI programmes, products, workshops and app support. For official prices, stock and dates, please confirm with FPI."}};
 let sadiHistory=[],sadiBusy=false;const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const fmt=n=>"P"+n.toFixed(2),esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=(n,c="BWP")=>(c==="USD"?"$":c==="ZAR"?"R":"P")+Number(n).toFixed(2),esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const item=id=>WS.find(x=>x.id==id);
 const product=id=>PRODUCTS.find(x=>x.id==id);
 const cartItem=id=>product(id)||item(id);
@@ -312,7 +312,7 @@ function add(id){const x=cart.find(c=>c.id==id);if(!cartItem(id))return;x?x.q++:
 
 function shop(){const cs=["All",...new Set(PRODUCTS.map(p=>p.c))];
 $("#cats").innerHTML=cs.map(c=>`<button class="chip${c==cat?" on":""}" onclick="cat='${c}';shop()">${c}</button>`).join("");
-$("#grid").innerHTML=PRODUCTS.filter(p=>cat=="All"||p.c==cat).map(p=>`<div class="card"><img class="product-photo" src="${p.img}" alt="${esc(p.n)} — reference photo" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80'"><div class="product-body"><h3>${p.n}</h3><p class="m">${p.d}</p><details><summary>Product details</summary><p class="m">${p.u}</p></details><div class="row"><strong>${p.price?fmt(p.price):"Request a quote"}</strong><span class="m">${p.unit||"Price on request"}</span></div><div class="row"><button class="btn" onclick="add('${p.id}')" ${p.price?"":"disabled"}>Add to cart</button><button class="btn alt" onclick="requestProduct('${p.id}')">Enquire</button></div></div></div>`).join("")}
+$("#grid").innerHTML=PRODUCTS.filter(p=>cat=="All"||p.c==cat).map(p=>`<div class="card"><img class="product-photo" src="${p.img}" alt="${esc(p.n)} — reference photo" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80'"><div class="product-body"><h3>${p.n}</h3><p class="m">${p.d}</p><details><summary>Product details</summary><p class="m">${p.u}</p></details><div class="row"><strong>${p.price!==null&&p.price!==undefined?fmt(p.price,p.currency):"Request a quote"}</strong><span class="m">${p.unit||"Price on request"}</span></div><div class="row"><button class="btn" onclick="add('${p.id}')" ${p.price!==null&&p.price!==undefined&&p.available!==false?"":"disabled"}>Add to cart</button><button class="btn alt" onclick="requestProduct('${p.id}')">Enquire</button></div></div></div>`).join("")}
 function requestProduct(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;location.hash="#help";const topic=$("#mf select");const message=$("#mf textarea");if(topic)topic.value="Product question";if(message)message.value="I am interested in: "+p.n+". Please share current availability, product specifications, packaging options, minimum order quantities, pricing and delivery/export terms.";$("#mf textarea").focus();}
 
 let cur=new Date((WS.find(w=>w.d>=new Date().toISOString().slice(0,10))||WS[0]).d+"T00:00");cur.setDate(1);
@@ -328,6 +328,17 @@ $("#wl").innerHTML=ws.length?ws.map(w=>`<div class="card row"><div class="row" s
 
 let fpiClient=null,fpiUser=null,fpiPaymentMethods=[];
 function fpiSupabase(){const c=window.FPI_CONFIG||{};if(!window.supabase||!c.supabaseUrl||!c.supabaseAnonKey)throw Error("FPI account service is not configured.");if(!fpiClient)fpiClient=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return fpiClient}
+async function initFpiManagedContent(){
+ try{
+  const db=fpiSupabase();
+  const results=await Promise.all([db.from("fpi_products").select("*").eq("published",true).eq("available",true).order("created_at",{ascending:false}),db.from("fpi_events").select("*").eq("published",true).order("starts_at",{ascending:true}),db.from("fpi_knowledge").select("*").eq("published",true).order("created_at",{ascending:false}),db.from("fpi_announcements").select("*").order("published_at",{ascending:false}).limit(8)]);
+  const products=results[0],events=results[1],articles=results[2],announcements=results[3];
+  if(!products.error&&products.data&&products.data.length){PRODUCTS=products.data.map(p=>({id:p.id,n:p.name,c:p.category,e:"🌿",d:p.description||"",img:p.image_url||"fpi-logo.png",price:p.price===null?undefined:Number(p.price),currency:p.currency||"BWP",unit:"Available",u:"Published by Farmer’s Pride International.",available:p.available}));shop();}
+  if(!events.error&&events.data&&events.data.length){WS=events.data.map(e=>({id:e.id,n:e.title,d:e.starts_at.slice(0,10),t:new Date(e.starts_at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),v:e.location||"To be confirmed",p:0,managed:true,description:e.description}));cur=new Date((WS.find(w=>w.d>=new Date().toISOString().slice(0,10))||WS[0]).d+"T00:00");cur.setDate(1);cal();}
+  if(!articles.error&&articles.data&&articles.data.length){$("#managedKnowledge").innerHTML="<h3>Latest FPI learning updates</h3>"+articles.data.map(a=>"<article class=\"card\"><h3>"+esc(a.title)+"</h3><p class=\"m\">"+esc(a.category)+"</p><p>"+esc(a.body).replace(/\\n/g,"<br>")+"</p></article>").join("");}
+  if(!announcements.error&&announcements.data&&announcements.data.length){$("#announcementsFeed").innerHTML="<div class=\"card\"><h3>FPI announcements</h3>"+announcements.data.map(a=>"<article style=\"padding:8px 0;border-top:1px solid var(--line)\"><b>"+esc(a.title)+"</b><p class=\"m\">"+esc(a.message)+"</p><small>"+new Date(a.published_at).toLocaleDateString("en-GB")+"</small></article>").join("")+"</div>";}
+ }catch(e){console.warn("FPI managed content could not be loaded",e)}
+}
 async function initCustomerAuth(){try{const c=fpiSupabase(),r=await c.auth.getSession();fpiUser=r.data.session?.user||null;c.auth.onAuthStateChange((_e,ss)=>{fpiUser=ss?.user||null;$("#accountIdentity").textContent=fpiUser?"Signed in as "+fpiUser.email:""})}catch(e){console.warn(e)}}
 function openAdmin(){window.location.href='admin.html'}
 function openAccount(){closeS();$("#accountS").classList.add("on")}
@@ -577,7 +588,7 @@ loadPaymentMethods();
 $("#sug").innerHTML=["Benefits","How to take it","Workshops","Payment options","Delivery"].map(s=>`<button class="chip" onclick="ask('${s}')">${s}</button>`).join("");
 $("#ci").onkeydown=e=>{if(e.key=="Enter")ask()};
 addEventListener("hashchange",route);addEventListener("keydown",e=>{if(e.key=="Escape")closeS()});sent("#bf","#bo");sent("#mf","#mo");
-shop();cal();save();route();initCustomerAuth();
+shop();cal();save();route();initCustomerAuth();initFpiManagedContent();
 </script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
 </body>
