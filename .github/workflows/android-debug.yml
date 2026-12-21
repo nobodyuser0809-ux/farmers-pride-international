@@ -101,6 +101,11 @@ jobs:
               f.write(gradle)
           print("FPI update version: 1.0." + str(version_code) + " (versionCode " + str(version_code) + ")")
           PY
+      - name: Restore persistent debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fpi-android-debug-signing-key-v1
       - name: Build debug APK
         run: |
           cd android
