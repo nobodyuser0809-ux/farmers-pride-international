@@ -1,4 +1,4 @@
-name: Build FPI Android APK
+name: Build and verify FPI Android APK
 
 on:
   workflow_dispatch:
@@ -17,6 +17,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -25,13 +26,19 @@ jobs:
           java-version: 21
 
       - name: Install JavaScript dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
-      - name: Prepare app web assets
+      - name: Build FPI web app
         run: npm run build
 
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Configure Android compatibility
+        run: |
+          test -f android/variables.gradle
+          sed -i 's/targetSdkVersion = 35/targetSdkVersion = 34/' android/variables.gradle
+          grep -E 'minSdkVersion|compileSdkVersion|targetSdkVersion' android/variables.gradle
 
       - name: Sync Capacitor project
         run: npx cap sync android
@@ -40,12 +47,35 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon clean assembleDebug
 
-      - name: Upload installable debug APK
+      - name: Verify APK signature, alignment and package metadata
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee apk-metadata.txt
+          grep -q "package: name='bw.co.farmersprideinternational.app'" apk-metadata.txt
+          grep -q "sdkVersion:'23'" apk-metadata.txt
+
+      - name: Install and launch on Android 13 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p bw.co.farmersprideinternational.app 1
+
+      - name: Upload verified debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: FPI-Android-debug-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: FPI-Android-debug-APK-verified
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            apk-metadata.txt
           if-no-files-found: error
           retention-days: 14
