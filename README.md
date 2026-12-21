@@ -35,6 +35,10 @@ values ('AUTH-USER-UUID', 'admin');
 
 For staff, use `'staff'` instead of `'admin'`. Do not enable public sign-ups for the admin portal. Never share passwords or put a service-role key in the app.
 
+## Administrator login and access
+
+See [ADMIN_ACCESS.md](ADMIN_ACCESS.md) for the admin portal URL, password recovery, role permissions, and secure instructions for provisioning additional administrators or staff.
+
 ## Android debug APK
 
 Open the repository's Actions tab, run **Build and verify FPI Android APK**, then download the artifact from a successful workflow run. This is a debug build, not a Play Store release. Confirm installation on a real Android device before treating it as ready for use.
