@@ -10,14 +10,16 @@ Independent mobile-first agriculture and market-access platform for Farmer’s P
 - Tables: `farmers`, `enquiries`, `admins`, and `user_roles`; row-level security is enabled.
 - No FPI admin or staff account has been provisioned yet.
 - The Android GitHub Actions workflow builds and verifies a debug APK. A successful phone installation still needs a real-device test.
-- Product prices, stock, workshop dates and payment options remain illustrative. Checkout is not connected and must not be used to collect payments.
+- Product prices, stock and workshop dates remain illustrative. Checkout records customer order requests, but payment instructions must be configured by an administrator and transfers are manually verified. No payment gateway is connected.
 
 ## Main files
 
 - `index.html` — public FPI app, learning content, product showcase, farmer hub and enquiry forms.
-- `admin.html` — Supabase-authenticated admin/staff dashboard.
+- `admin.html` — Supabase-authenticated admin/staff dashboard, including administrator-only payment method configuration.
+- Customer accounts use Supabase Auth sign-up, sign-in and password recovery. Checkout order requests are stored in the FPI enquiries dashboard; payment is still manually confirmed by FPI.
+- The in-app assistant is branded Sadi. At present it uses the local FPI knowledge base, not the separate enterprise SADI AI backend; live AI requires a protected server-side integration.
 - `config.js` — Supabase project URL and public anon key only.
-- `supabase-schema.sql`, `supabase-stage2.sql`, `supabase-stage3.sql`, `supabase-stage4.sql` — database migrations.
+- `supabase-schema.sql`, `supabase-stage2.sql`, `supabase-stage3.sql`, `supabase-stage4.sql`, `supabase-stage5.sql` — database migrations. Stage 5 creates administrator-managed payment instructions for Orange Money, MyZaka, Smega, BTC and local bank transfer.
 - `.github/workflows/android-debug.yml` — Android debug build and verification.
 - `capacitor.config.json`, `package.json`, `scripts/build-web.js` — Android/web build setup.
 - `manifest.webmanifest`, `sw.js`, `icon.svg` — installable PWA assets.
