@@ -344,9 +344,9 @@ async function initFpiManagedContent(){
  const upcoming=WS.find(w=>w.d>=new Date().toISOString().slice(0,10));
  if(upcoming){cur=new Date(upcoming.d+"T00:00");cur.setDate(1)}
  cal();
- if(!articles.error&&articles.data&&articles.data.length)$("#managedKnowledge").innerHTML="<h3>Latest FPI learning updates</h3>"+articles.data.map(a=>"<article class=\\"card\\"><h3>"+esc(a.title)+"</h3><p class=\\"m\\">"+esc(a.category)+"</p><p>"+esc(a.body).replace(/\\n/g,"<br>")+"</p></article>").join("");
+ if(!articles.error&&articles.data&&articles.data.length)$("#managedKnowledge").innerHTML="<h3>Latest FPI learning updates</h3>"+articles.data.map(a=>"<article class=\"card\"><h3>"+esc(a.title)+"</h3><p class=\"m\">"+esc(a.category)+"</p><p>"+esc(a.body).replace(/\n/g,"<br>")+"</p></article>").join("");
  else if(articles.error)console.warn("FPI knowledge library load failed",articles.error);
- if(!announcements.error&&announcements.data&&announcements.data.length)$("#announcementsFeed").innerHTML="<div class=\\"card\\"><h3>FPI announcements</h3>"+announcements.data.map(a=>"<article style=\\"padding:8px 0;border-top:1px solid var(--line)\\"><b>"+esc(a.title)+"</b><p class=\\"m\\">"+esc(a.message)+"</p><small>"+new Date(a.published_at).toLocaleDateString("en-GB")+"</small></article>").join("")+"</div>";
+ if(!announcements.error&&announcements.data&&announcements.data.length)$("#announcementsFeed").innerHTML="<div class=\"card\"><h3>FPI announcements</h3>"+announcements.data.map(a=>"<article style=\"padding:8px 0;border-top:1px solid var(--line)\"><b>"+esc(a.title)+"</b><p class=\"m\">"+esc(a.message)+"</p><small>"+new Date(a.published_at).toLocaleDateString("en-GB")+"</small></article>").join("")+"</div>";
  else if(announcements.error)console.warn("FPI announcements load failed",announcements.error);
 }
 async function initCustomerAuth(){try{const c=fpiSupabase(),r=await c.auth.getSession();fpiUser=r.data.session?.user||null;c.auth.onAuthStateChange((_e,ss)=>{fpiUser=ss?.user||null;$("#accountIdentity").textContent=fpiUser?"Signed in as "+fpiUser.email:"";initFpiManagedContent()})}catch(e){console.warn(e)}}
