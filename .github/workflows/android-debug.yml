@@ -163,11 +163,6 @@ jobs:
           emulator-options: -no-window -gpu swiftshader -noaudio -no-boot-anim -no-snapshot -no-snapshot-load -no-snapshot-save
           script: |
             adb wait-for-device
-            for attempt in $(seq 1 120); do
-              if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
-              sleep 2
-            done
-            test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             maestro test --format junit --output runtime-test-results.xml .maestro/fpi-runtime.yaml
 
