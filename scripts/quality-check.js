@@ -131,7 +131,7 @@ check("105 document head has no escaped newline text between link elements",()=>
 check("106 Stage 8 reconciliation migration is included",()=>assert.ok(stage8.includes("create table if not exists public.fpi_events")&&stage8.includes("create table if not exists public.fpi_products")));
 check("107 Stage 8 admin write policies are role-restricted",()=>assert.ok(stage8.includes("create policy \"admins insert products\"")&&stage8.includes("with check(public.fpi_has_role('admin'))")&&stage8.includes("create policy \"admins update events\"")));
 check("108 Stage 8 storage bucket restricts uploads to admins",()=>assert.ok(stage8.includes("create policy \"admins upload FPI product photos\"")&&stage8.includes("bucket_id='fpi-products' and public.fpi_has_role('admin')")));
-check("109 standalone privacy policy has a public title and contact",()=>has(privacy,/<title>Privacy Policy/i)&&has(privacy,/lebanggagoope@gmail\\.com/i));
-check("110 web build and service worker include the privacy policy",()=>has(read("scripts/build-web.js"),/"privacy\\.html"/)&&has(sw,/"privacy\\.html"/));
+check("109 standalone privacy policy has a public title and contact",()=>assert.ok(privacy.includes("<title>Privacy Policy")&&privacy.includes("lebanggagoope@gmail.com")));
+check("110 web build and service worker include the privacy policy",()=>assert.ok(read("scripts/build-web.js").includes("\\\"privacy.html\\\"")&&sw.includes("\\\"privacy.html\\\"")));
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
