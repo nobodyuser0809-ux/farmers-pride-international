@@ -59,6 +59,9 @@ jobs:
       - name: Run FPI static quality and security checks
         run: node scripts/quality-check.js
 
+      - name: Run admin orders and CSV regression tests
+        run: npm run test:admin
+
       - name: Create Android project
         run: npx cap add android
 
