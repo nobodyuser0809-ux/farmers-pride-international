@@ -30,7 +30,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -39,7 +39,10 @@ jobs:
           java-version: '21'
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
+
+      - name: Fetch official FPI logo
+        run: curl -fL --retry 3 --retry-delay 2 "https://static.wixstatic.com/media/b71d1d_7cc533e2ad244c8e91a8528386dbd919~mv2.png" -o fpi-logo.png
 
       - name: Build web assets
         run: npm run build
@@ -54,7 +57,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon assembleDebug
 
       - name: Verify APK exists
         run: test -s android/app/build/outputs/apk/debug/app-debug.apk
