@@ -300,9 +300,10 @@ const item=id=>WS.find(x=>x.id==id);
 const product=id=>PRODUCTS.find(x=>x.id==id);
 const cartItem=id=>product(id)||item(id);
 let cart=[],cat="All";
-try{cart=JSON.parse(localStorage.getItem("fpi-cart")||"[]").filter(x=>cartItem(x.id))}catch(e){}
+const MAX_CART_QTY=99;
+try{const stored=JSON.parse(localStorage.getItem("fpi-cart")||"[]");cart=Array.isArray(stored)?stored.filter(x=>x&&cartItem(x.id)).map(x=>({id:x.id,q:Math.max(1,Math.min(MAX_CART_QTY,Math.floor(Number(x.q)||1)))})):[]}catch(e){cart=[]}
 function save(){try{localStorage.setItem("fpi-cart",JSON.stringify(cart))}catch(e){}$("#cc").textContent=cart.reduce((a,x)=>a+x.q,0)}
-function add(id){const x=cart.find(c=>c.id==id);if(!cartItem(id))return;x?x.q++:cart.push({id,q:1});save();items()}
+function add(id){if(!cartItem(id))return;const x=cart.find(c=>c.id===id);if(x){if(x.q>=MAX_CART_QTY)return;x.q++}else cart.push({id,q:1});save();items()}
 
 function shop(){const cs=["All",...new Set(PRODUCTS.map(p=>p.c))];
 $("#cats").innerHTML=cs.map(c=>`<button class="chip${c==cat?" on":""}" onclick="cat='${c}';shop()">${c}</button>`).join("");
@@ -321,7 +322,7 @@ $("#wl").innerHTML=ws.length?ws.map(w=>`<div class="card row"><div class="row" s
 
 function openCart(){$("#form").hidden=false;$("#done").hidden=true;$("#err").textContent="";items();$("#cartS").classList.add("on")}
 function closeS(){$$(".sheet").forEach(s=>s.classList.remove("on"))}
-function qty(id,n){const x=cart.find(c=>c.id==id);x.q+=n;if(x.q<1)cart=cart.filter(c=>c!=x);save();items()}
+function qty(id,n){const x=cart.find(c=>c.id===id);if(!x)return;x.q=Math.max(0,Math.min(MAX_CART_QTY,x.q+Number(n||0)));if(x.q===0)cart=cart.filter(c=>c!==x);save();items()}
 function items(){
 $("#items").innerHTML=cart.length?cart.map(x=>{const i=cartItem(x.id);return `<div class="row" style="padding:6px 0"><span style="flex:1">${i.n}<br><span class="m">${fmt(i.price??i.p)} each</span></span><button class="q" onclick="qty('${i.id}',-1)" aria-label="Fewer">−</button><b>${x.q}</b><button class="q" onclick="qty('${i.id}',1)" aria-label="More">+</button></div>`}).join(""):`<p class="m">Your cart is empty. Add products from Shop or book a workshop.</p>`;
 $("#opts").hidden=true;tot()}
@@ -331,7 +332,7 @@ $("#tt").innerHTML=`<div class="card">`+(p?`<div class="row"><span>Products</spa
 function place(){const nm=$("#nm").value.trim(),ph=$("#ph").value.trim(),selected=$("input[name=pm]:checked"),pm=selected?selected.value:"Payment preference not selected",e=$("#err");
 if(!cart.length)return e.textContent="Your cart is empty.";
 if(!nm||!ph)return e.textContent="Enter your name and phone so we can confirm your order.";
-if(ph.replace(/\\D/g,"").length<7)return e.textContent="Please enter a valid phone number.";
+if(ph.replace(/\D/g,"").length<7)return e.textContent="Please enter a valid phone number.";
 if(!selected)return e.textContent="Choose a payment preference for this demo summary.";
 const t=tot(),ref="FPI-DEMO-"+Math.random().toString(36).slice(2,7).toUpperCase(),rf="";
 $("#form").hidden=true;$("#done").hidden=false;
