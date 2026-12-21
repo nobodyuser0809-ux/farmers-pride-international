@@ -7,7 +7,8 @@
     "build": "node scripts/build-web.js",
     "android:add": "npx cap add android",
     "android:sync": "npm run build && npx cap sync android",
-    "android:open": "npx cap open android"
+    "android:open": "npx cap open android",
+    "test:admin": "node scripts/admin-orders-regression.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

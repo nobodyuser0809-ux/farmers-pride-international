@@ -20,7 +20,7 @@
 <section id="recovery" class="panel hidden" style="max-width:440px;margin:35px auto"><h1>Set a new password</h1><p class="muted">Use the secure link sent to your administrator email, then choose a new password.</p><form id="recoveryForm"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="10" autocomplete="new-password" required style="width:100%"><p><button type="submit">Save new password</button></p></form><p id="recoveryMsg" role="status" class="error"></p></section>
 <section id="dashboard" class="hidden">
 <div class="row" style="justify-content:space-between"><div><h1>Operations dashboard</h1><p class="muted" id="identity"></p></div><span class="notice" id="role"></span></div>
-<div class="row"><div class="panel" style="flex:1"><div class="muted">Farmer registrations</div><div class="stat" id="farmerCount">—</div></div><div class="panel" style="flex:1"><div class="muted">Customer enquiries</div><div class="stat" id="enquiryCount">—</div></div><div class="panel" style="flex:1"><div class="muted">New items</div><div class="stat" id="newCount">—</div></div></div>
+<div class="row"><div class="panel" style="flex:1"><div class="muted">Farmer registrations</div><div class="stat" id="farmerCount">—</div></div><div class="panel" style="flex:1"><div class="muted">Customer enquiries</div><div class="stat" id="enquiryCount">—</div></div><div class="panel" style="flex:1"><div class="muted">Order requests</div><div class="stat" id="orderCount">—</div></div><div class="panel" style="flex:1"><div class="muted">New items</div><div class="stat" id="newCount">—</div></div></div>
 <div class="panel" id="paymentsPanel"><h2>Payment methods & instructions</h2><p class="muted">Enable the payment methods customers can use. Add the verified account details below; only administrators can change these settings.</p><form id="paymentSettingsForm">
 <div class="notice">Do not publish details until you have checked every number, account name and wallet address. Cryptocurrency transfers cannot be reversed easily.</div>
 <div id="paymentFields"></div><button type="submit">Save payment settings</button><p id="paymentMsg" class="muted" role="status"></p></form></div>
@@ -83,7 +83,7 @@
 </section>
 </div>
 <div class="panel">
-<div class="tabs"><button id="farmersTab" aria-pressed="true">Farmers</button><button id="enquiriesTab" class="secondary" aria-pressed="false">Enquiries</button></div>
+<div class="tabs"><button id="farmersTab" aria-pressed="true">Farmers</button><button id="enquiriesTab" class="secondary" aria-pressed="false">Enquiries</button><button id="ordersTab" class="secondary" aria-pressed="false">Customer orders</button></div>
 <div class="row" style="margin-top:14px"><input id="search" placeholder="Search name, phone, email or district" aria-label="Search records"><select id="filter" aria-label="Filter status"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select><button id="refresh" class="secondary">Refresh</button><button id="export" class="secondary">Export CSV</button></div>
 <p id="tableMsg" class="muted" role="status">Loading records…</p><div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
 </div>
@@ -198,7 +198,8 @@ async function loadAll(){
    client.from("enquiries").select("*").order("created_at",{ascending:false}).limit(500)
   ]);
   if(f.error||e.error)throw (f.error||e.error);
-  $("farmerCount").textContent=f.data.length;$("enquiryCount").textContent=e.data.length;
+  $("farmerCount").textContent=f.data.length;$("enquiryCount").textContent=e.data.filter(x=>!(x.kind==="product"&&x.extra&&x.extra.order_reference)).length;
+  $("orderCount").textContent=e.data.filter(x=>x.kind==="product"&&x.extra&&x.extra.order_reference).length;
   $("newCount").textContent=[...f.data,...e.data].filter(x=>x.status==="new").length;
   window.fpiData={farmers:f.data,enquiries:e.data};render();
  }catch(err){
@@ -207,18 +208,20 @@ async function loadAll(){
  }
 }
 function render(){
- const all=window.fpiData?.[section]||[],q=$("search").value.toLowerCase(),st=$("filter").value;
+ const source=window.fpiData||{};
+ const all=section==="orders"?(source.enquiries||[]).filter(r=>r.kind==="product"&&r.extra&&r.extra.order_reference):(source[section]||[]);
+ const q=$("search").value.toLowerCase(),st=$("filter").value;
+ const farmer=section==="farmers",order=section==="orders";
  records=all.filter(r=>(st==="all"||r.status===st)&&Object.values(r).some(v=>String(v??"").toLowerCase().includes(q)));
- const farmer=section==="farmers";
- const cols=farmer?["Name","Phone","Email","District","Interest","Created","Status","Actions"]:["Name","Contact","Type","Message","Created","Status","Actions"];
+ const cols=farmer?["Name","Phone","Email","District","Interest","Created","Status","Actions"]:order?["Order reference","Customer","Contact","Order details","Estimated total","Created","Status","Actions"]:["Name","Contact","Type","Message","Created","Status","Actions"];
  $("thead").innerHTML="<tr>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr>";
  $("tbody").innerHTML=records.map(r=>{
- const contact=[r.phone,r.email].filter(Boolean).join(" / ");
- const cells=farmer?[r.name,r.phone,r.email,r.district,r.interest,new Date(r.created_at).toLocaleDateString()]:[r.name,contact,r.kind,r.message,new Date(r.created_at).toLocaleDateString()];
- const id=safe(r.id);
- const status='<select class="status" data-status="'+id+'" aria-label="Update status for '+safe(r.name)+'">'+statusOptions(r.status)+'</select>';
- const del=currentRole==="admin"?' <button class="danger" data-delete="'+id+'">Delete</button>':"";
- return "<tr>"+cells.map(v=>"<td>"+safe(v||"—")+"</td>").join("")+"<td>"+status+"</td><td>"+del+"</td></tr>";
+  const contact=[r.phone,r.email].filter(Boolean).join(" / ");
+  const cells=farmer?[r.name,r.phone,r.email,r.district,r.interest,new Date(r.created_at).toLocaleDateString()]:order?[r.extra.order_reference,r.name,contact,r.message,Number(r.extra.total_bwp||0).toLocaleString("en-BW",{style:"currency",currency:"BWP"}),new Date(r.created_at).toLocaleDateString()]:[r.name,contact,r.kind,r.message,new Date(r.created_at).toLocaleDateString()];
+  const id=safe(r.id);
+  const status='<select class="status" data-status="'+id+'" aria-label="Update status for '+safe(r.name)+'">'+statusOptions(r.status)+'</select>';
+  const del=currentRole==="admin"?' <button class="danger" data-delete="'+id+'">Delete</button>':"";
+  return "<tr>"+cells.map(v=>"<td>"+safe(v||"—")+"</td>").join("")+"<td>"+status+"</td><td>"+del+"</td></tr>";
  }).join("");
  message("tableMsg",records.length+" record(s) shown.");
  document.querySelectorAll("[data-status]").forEach(el=>el.addEventListener("change",()=>changeStatus(el.dataset.status,el.value)));
@@ -242,9 +245,13 @@ async function deleteRecord(id){
 }
 function csv(){
  const rows=records;if(!rows.length){message("tableMsg","There are no filtered records to export.");return;}
- const keys=Object.keys(rows[0]);const cell=v=>{let s=String(v??"");if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+ const keys=Object.keys(rows[0]);
+ // Neutralise formula-like text, including leading whitespace/control characters, without altering numeric negatives.
+ const cell=v=>{let s=String(v??"");if(typeof v==="string"&&/^[\u0000-\u0020]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
  const content=[keys.map(cell).join(","),...rows.map(r=>keys.map(k=>cell(r[k])).join(","))].join("\r\n");
- const url=URL.createObjectURL(new Blob(["\uFEFF"+content],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="fpi-"+section+"-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url);
+ const url=URL.createObjectURL(new Blob(["\uFEFF"+content],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="fpi-"+section+"-"+new Date().toISOString().slice(0,10)+".csv";a.hidden=true;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 $("loginForm").addEventListener("submit",async ev=>{ev.preventDefault();if(!client){message("loginMsg","Admin portal is not configured yet. Add the Supabase URL and anon key to config.js.","error");return;}message("loginMsg","Signing in…");const {error}=await client.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)message("loginMsg","Sign-in failed. Check your details or contact the administrator.","error");});
 
@@ -282,8 +289,9 @@ $("changePasswordForm").addEventListener("submit",async ev=>{
 });
 
 $("logout").addEventListener("click",()=>client.auth.signOut());
-$("farmersTab").addEventListener("click",()=>{section="farmers";$("farmersTab").setAttribute("aria-pressed","true");$("enquiriesTab").setAttribute("aria-pressed","false");$("farmersTab").className="";$("enquiriesTab").className="secondary";render();});
-$("enquiriesTab").addEventListener("click",()=>{section="enquiries";$("enquiriesTab").setAttribute("aria-pressed","true");$("farmersTab").setAttribute("aria-pressed","false");$("enquiriesTab").className="";$("farmersTab").className="secondary";render();});
+$("farmersTab").addEventListener("click",()=>{section="farmers";["farmersTab","enquiriesTab","ordersTab"].forEach(id=>{const b=$(id);b.setAttribute("aria-pressed",String(id==="farmersTab"));b.className=id==="farmersTab"?"":"secondary";});$("search").placeholder="Search name, phone, email or district";render();});
+$("enquiriesTab").addEventListener("click",()=>{section="enquiries";$("search").placeholder="Search name, phone, email or message";["farmersTab","enquiriesTab","ordersTab"].forEach(id=>{const b=$(id);b.setAttribute("aria-pressed",String(id==="enquiriesTab"));b.className=id==="enquiriesTab"?"":"secondary";});render();});
+$("ordersTab").addEventListener("click",()=>{section="orders";["farmersTab","enquiriesTab","ordersTab"].forEach(id=>{const b=$(id);b.setAttribute("aria-pressed",String(id==="ordersTab"));b.className=id==="ordersTab"?"":"secondary";});$("search").placeholder="Search order reference, customer, contact or order details";render();});
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);$("refresh").addEventListener("click",loadAll);$("export").addEventListener("click",csv);
 
 async function studioLoad(table,target){
