@@ -109,6 +109,17 @@ async function start(){
    setTimeout(()=>{if(event==="PASSWORD_RECOVERY"&&session){showRecovery();return;}if(session)void enter(session.user);else leave();},0);
   });
   authSubscription=listener?.subscription||null;
+  // Support both Supabase's standard redirect flow and direct token-hash
+  // links from the customised recovery email template.
+  const queryParams=new URLSearchParams(window.location.search);
+  const tokenHash=queryParams.get("token_hash");
+  const recoveryType=queryParams.get("type");
+  if(tokenHash&&recoveryType==="recovery"){
+   const {data:verified,error:verifyError}=await client.auth.verifyOtp({token_hash:tokenHash,type:"recovery"});
+   if(verifyError)throw verifyError;
+   window.history.replaceState(null,document.title,window.location.pathname);
+   if(verified?.session){showRecovery();return;}
+  }
   const {data,error}=await client.auth.getSession();
   if(error)throw error;
   const urlParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
