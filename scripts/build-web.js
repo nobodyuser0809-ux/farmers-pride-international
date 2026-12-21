@@ -5,7 +5,6 @@ const root = path.resolve(__dirname, "..");
 const out = path.join(root, "www");
 const files = [
   "index.html",
-  "admin.html",
   "privacy.html",
   "config.js",
   "manifest.webmanifest",
