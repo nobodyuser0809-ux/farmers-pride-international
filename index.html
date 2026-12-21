@@ -247,7 +247,7 @@ input,select,textarea{border-radius:12px}
 <div id="items"></div>
 <div id="opts"><p class="m">Recurring orders are not enabled in this demo.</p>
 <label class="m" for="ship">Delivery</label><select id="ship" onchange="tot()" disabled></select></div>
-<h3>Your details</h3><input id="nm" placeholder="Full name"><input id="ph" type="tel" placeholder="Phone (used for mobile money and confirmation)"><input id="em" type="email" placeholder="Email (optional)"><label class="m"><input id="orderConsent" type="checkbox" style="width:auto"> I agree that FPI may use my contact details to process this order request.</label>
+<h3>Your details</h3><input id="nm" placeholder="Full name"><input id="ph" type="tel" placeholder="Phone (used for mobile money and confirmation)"><input id="em" type="email" placeholder="Email (optional)"><label class="m"><input id="orderConsent" type="checkbox" style="width:auto"> I agree that FPI may use my contact details to process this order request.</label><label class="m"><input id="orderConsent" type="checkbox" style="width:auto"> I agree that FPI may use my contact details to process this order request.</label>
 <h3>Choose a payment method</h3><p class="m">Payment instructions are managed by FPI administrators. Transfers are confirmed by the FPI team; the app does not automatically verify mobile money, bank or crypto payments.</p><div id="paymentChoices"><p class="m">Loading payment methods…</p></div><div id="paymentInstructions" class="status-note" hidden></div>
 <div id="tt"></div><p class="status-note">Demo checkout only: no payment is taken and no order is sent to FPI. A secure backend, verified product catalogue, inventory, delivery rules and payment provider must be connected before launch.</p>
 <button class="btn" style="width:100%" onclick="place()">Place order</button><p class="m" id="err" role="alert" style="margin-top:8px"></p></div>
@@ -344,7 +344,7 @@ $("#opts").hidden=true;tot()}
 function tot(){let p=0,w=0;cart.forEach(x=>{const i=cartItem(x.id);if(i){if(product(x.id))p+=(i.price||0)*x.q;else w+=i.p*x.q}});
 const d=0,shipIndex=0,s=0,t=p+w;
 $("#tt").innerHTML=`<div class="card">`+(p?`<div class="row"><span>Products</span><span>${fmt(p)}</span></div>`:"")+(w?`<div class="row"><span>Workshops</span><span>${fmt(w)}</span></div>`:"")+(d?`<div class="row"><span>Auto-refill discount</span><span>−${fmt(d)}</span></div>`:"")+`<div class="row"><b>Total</b><b>${fmt(t)}</b></div></div>`;return t}
-async function place(){
+async async function place(){
 const nm=$("#nm").value.trim(),ph=$("#ph").value.trim(),email=$("#em").value.trim(),selected=$("input[name=pm]:checked"),pm=selected?selected.value:"",e=$("#err");
 if(!cart.length)return e.textContent="Your cart is empty.";
 if(!nm||(!ph&&!email))return e.textContent="Enter your name and a phone number or email address.";
