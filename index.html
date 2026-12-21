@@ -144,7 +144,7 @@ input,select,textarea{border-radius:12px}
 <script src="config.js"></script>
 </head>
 <body>
-<header><span class="brand"><img class="brand-logo" src="fpi-logo.png" alt="Farmer’s Pride International logo">Farmer’s Pride</span><div class="row" style="gap:8px"><button class="btn alt" onclick="openAccount()">Account</button><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></div></header>
+<header><span class="brand"><img class="brand-logo" src="fpi-logo.png" alt="Farmer’s Pride International logo">Farmer’s Pride</span><div class="row" style="gap:6px"><button class="btn alt" onclick="openAccount()">Account</button><button class="btn alt" onclick="openAdmin()">Admin</button><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></div></header>
 <main>
 <section class="view" id="home">
 <div class="hero"><h1>Grown by Botswana’s farmers, made for your table.</h1>
@@ -325,6 +325,7 @@ $("#wl").innerHTML=ws.length?ws.map(w=>`<div class="card row"><div class="row" s
 let fpiClient=null,fpiUser=null,fpiPaymentMethods=[];
 function fpiSupabase(){const c=window.FPI_CONFIG||{};if(!window.supabase||!c.supabaseUrl||!c.supabaseAnonKey)throw Error("FPI account service is not configured.");if(!fpiClient)fpiClient=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return fpiClient}
 async function initCustomerAuth(){try{const c=fpiSupabase(),r=await c.auth.getSession();fpiUser=r.data.session?.user||null;c.auth.onAuthStateChange((_e,ss)=>{fpiUser=ss?.user||null;$("#accountIdentity").textContent=fpiUser?"Signed in as "+fpiUser.email:""})}catch(e){console.warn(e)}}
+function openAdmin(){window.location.href='admin.html'}
 function openAccount(){closeS();$("#accountS").classList.add("on")}
 async function customerSignUp(){const email=$("#accountEmail").value.trim(),password=$("#accountPassword").value;if(password.length<10){$("#accountMessage").textContent="Use at least 10 characters.";return}try{const r=await fpiSupabase().auth.signUp({email,password});if(r.error)throw r.error;$("#accountMessage").textContent=r.data.session?"Account created.":"Check your email to confirm your account."}catch(e){$("#accountMessage").textContent=e.message||"Sign-up failed."}}
 async function customerReset(){const email=$("#accountEmail").value.trim();if(!email){$("#accountMessage").textContent="Enter your email first.";return}try{const r=await fpiSupabase().auth.resetPasswordForEmail(email);if(r.error)throw r.error;$("#accountMessage").textContent="If the account exists, a reset email has been sent."}catch(e){$("#accountMessage").textContent=e.message||"Reset failed."}}
