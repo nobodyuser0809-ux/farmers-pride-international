@@ -69,7 +69,7 @@ check("45 admin page has CSV export control",()=>has(admin,/\bid="export"/));
 check("46 admin page uses textContent for status messages",()=>has(admin,/textContent/));
 check("47 admin page includes output escaping helper",()=>has(admin,/replace\(\/\[&<>/));
 check("48 Supabase config defines project URL",()=>has(config,/supabaseUrl:\s*"https:\/\/[^"]+\.supabase\.co"/));
-check("49 Supabase config defines public anon key",()=>has(config,/supabaseAnonKey:\s*"eyJ/));
+check("49 Supabase config defines a public anon or publishable key",()=>has(config,/supabaseAnonKey:\s*"(?:eyJ|sb_publishable_)/));
 check("50 Supabase config contains no service-role credential assignment",()=>lacks(config,/service_role\s*["']?\s*[,=:]/i));
 check("51 PWA manifest has app name",()=>assert.match(manifest.name,/Farmer/i));
 check("52 PWA manifest has standalone display mode",()=>assert.equal(manifest.display,"standalone"));
