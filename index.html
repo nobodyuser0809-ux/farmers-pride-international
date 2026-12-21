@@ -485,19 +485,45 @@ async function loadFpiWeather(){
  if(!status)return;
  if(refresh)refresh.disabled=true;
  status.textContent="Retrieving live weather across Botswana and neighbouring countries…";
+ const rows=[],failed=[];
+ const batchSize=4;
  try{
-  const rows=await Promise.all(FPI_WEATHER_PLACES.map(async p=>{
-   const u="https://api.open-meteo.com/v1/forecast?latitude="+p.lat+"&longitude="+p.lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&forecast_days=7&timezone=Africa%2FGaborone";
-   const res=await fetch(u);if(!res.ok)throw new Error("Weather service returned "+res.status);
-   const d=await res.json();return {...p,data:d};
-  }));
+  for(let offset=0;offset<FPI_WEATHER_PLACES.length;offset+=batchSize){
+   const batch=FPI_WEATHER_PLACES.slice(offset,offset+batchSize);
+   const results=await Promise.allSettled(batch.map(async p=>{
+    const params=new URLSearchParams({
+     latitude:String(p.lat),longitude:String(p.lon),
+     current:"temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,weather_code,wind_speed_10m,wind_direction_10m",
+     hourly:"temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m",
+     daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max",
+     forecast_days:"7",timezone:"Africa/Gaborone"
+    });
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+    try{
+     const res=await fetch("https://api.open-meteo.com/v1/forecast?"+params.toString(),{signal:controller.signal,cache:"no-store"});
+     if(!res.ok)throw new Error("HTTP "+res.status);
+     const d=await res.json();
+     if(!d.current||!d.hourly||!d.daily)throw new Error("Incomplete forecast response");
+     return {...p,data:d};
+    }finally{clearTimeout(timeout)}
+   }));
+   results.forEach((result,i)=>{
+    if(result.status==="fulfilled")rows.push(result.value);
+    else failed.push(batch[i].name);
+   });
+  }
+  if(!rows.length)throw new Error("No forecast locations responded");
   fpiWeatherRows=rows;
-  status.textContent="Live forecast data loaded for "+rows.length+" locations across Botswana and neighbouring countries.";
-  const stamp=new Date();document.getElementById("weatherUpdated").textContent="Updated "+stamp.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+" · "+stamp.toLocaleDateString("en-GB");
-  renderFpiWeather();if(fpiWeatherMap)setTimeout(()=>fpiWeatherMap.invalidateSize(),100);
+  const botswanaCount=rows.filter(x=>!x.name.includes(", ")).length;
+  status.textContent="Live forecast loaded for "+rows.length+" locations ("+botswanaCount+" in Botswana)."+(failed.length?" "+failed.length+" locations temporarily unavailable; showing available readings.":"");
+  const stamp=new Date(),updated=document.getElementById("weatherUpdated");
+  if(updated)updated.textContent="Updated "+stamp.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+" · "+stamp.toLocaleDateString("en-GB");
+  if(!rows.some(x=>x.name===fpiWeatherSelected))fpiWeatherSelected=rows.some(x=>x.name==="Gaborone")?"Gaborone":rows[0].name;
+  renderFpiWeather();
+  if(fpiWeatherMap)setTimeout(()=>fpiWeatherMap.invalidateSize(),100);
  }catch(e){
   console.error("FPI weather load failed",e);
-  status.textContent="Weather data could not be reached right now. Check your connection and tap Refresh. No readings are being fabricated.";
+  status.textContent="Live weather is temporarily unavailable. Check your connection and tap Refresh. No readings are being fabricated.";
  }finally{if(refresh)refresh.disabled=false;}
 }
 async function loadFpiRadar(){
