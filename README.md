@@ -8,19 +8,21 @@ Independent mobile-first agriculture and market-access platform for Farmer’s P
 - Supabase project `czwehaziejboifgprtam` is connected in `config.js` using the public anon key.
 - Database migrations 1–4 have been applied: initial schema, role permissions, public enquiry security, and public farmer-registration hardening.
 - Tables: `farmers`, `enquiries`, `admins`, and `user_roles`; row-level security is enabled.
-- No FPI admin or staff account has been provisioned yet.
-- The Android GitHub Actions workflow builds and verifies a debug APK. A successful phone installation still needs a real-device test.
-- Product prices, stock and workshop dates remain illustrative. Checkout records customer order requests, but payment instructions must be configured by an administrator and transfers are manually verified. No payment gateway is connected.
+- Two accounts currently have the `admin` role in `public.user_roles`; verify the intended administrator identities in Supabase Authentication before launch.
+- Android GitHub Actions builds and verifies APKs. The production workflow still falls back to a debug APK until all four upload-signing secrets are configured; a successful real-device installation test is still required.
+- The live catalogue currently has no published products, events, knowledge articles, announcements or enabled payment methods. Administrators must enter FPI-approved content before launch. Checkout submits order requests to the FPI enquiries table; it does not collect or automatically verify payments. No payment gateway or Shopify checkout is connected.
 
 ## Main files
 
 - `index.html` — public FPI app, learning content, product showcase, farmer hub and enquiry forms.
 - `admin.html` — Supabase-authenticated admin/staff dashboard, including administrator-only payment method configuration.
 - Customer accounts use Supabase Auth sign-up, sign-in and password recovery. Checkout order requests are stored in the FPI enquiries dashboard; payment is still manually confirmed by FPI.
-- The in-app assistant is branded Sadi. At present it uses the local FPI knowledge base, not the separate enterprise SADI AI backend; live AI requires a protected server-side integration.
+- The in-app assistant is branded Sadi. It currently uses local FPI guidance; a protected live AI backend is not connected to this app.
 - `config.js` — Supabase project URL and public anon key only.
-- `supabase-schema.sql`, `supabase-stage2.sql`, `supabase-stage3.sql`, `supabase-stage4.sql`, `supabase-stage5.sql`, `supabase-stage6.sql`, `supabase-stage7.sql` — database migrations. Stage 5 creates administrator-managed payment instructions and Stage 6 separates admin insert/update policies for Orange Money, MyZaka, Smega, BTC and local bank transfer.
-- `.github/workflows/android-debug.yml` — Android debug build and verification.
+- `supabase-schema.sql` through `supabase-stage8.sql` — database schema and security changes. The connected database includes admin-managed products, events, moringa knowledge, in-app announcements and payment instructions.
+- `.github/workflows/android-debug.yml` — Android debug build, static checks and emulator runtime verification.
+- `.github/workflows/android-apk.yml` — signed Android release build when upload-signing secrets are configured; otherwise it produces a debug APK.
+- The app and PWA reference the official FPI 2027 logo published on the official FPI website; Android workflows also download it for the native launcher icon.
 - `capacitor.config.json`, `package.json`, `scripts/build-web.js` — Android/web build setup.
 - `manifest.webmanifest`, `sw.js`, `icon.svg` — installable PWA assets.
 
@@ -50,5 +52,7 @@ Open the repository's Actions tab, run **Build and verify FPI Android APK**, the
 - Confirm real products, prices, stock and workshop information.
 - Connect and test an approved checkout/payment provider before accepting payments.
 - Test farmer registration, public enquiries, admin login and staff permissions.
-- Configure spam protection, notifications, privacy policy and data-retention procedures.
+- Configure spam protection, external notifications (email/SMS/push), privacy policy and data-retention procedures.
+- Enable Supabase leaked-password protection and review the remaining database performance/security advisories.
+- Confirm the official logo URL remains available from FPI’s website and test PWA installation/offline behaviour.
 - Test the APK on the target Android phones.
