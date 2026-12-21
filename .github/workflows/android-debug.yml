@@ -103,7 +103,7 @@ jobs:
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      - name: Run 100 Android emulator UI runtime assertions
+      - name: Run Maestro Android emulator UI assertions
         uses: reactivecircus/android-emulator-runner@v2
         with:
           # The APK targets SDK 35, but runtime coverage can run on API 30.
