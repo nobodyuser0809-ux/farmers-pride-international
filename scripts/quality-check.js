@@ -121,5 +121,9 @@ check("97 no obvious private service-role key appears in main page",()=>lacks(in
 check("98 no obvious private service-role key appears in admin page",()=>lacks(admin,/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/));
 check("99 public config is loaded by admin page",()=>has(admin,/<script src="config\.js"><\/script>/i));
 check("100 all required source files exist",()=>["index.html","admin.html","config.js","manifest.webmanifest","fpi-logo.png","sw.js","capacitor.config.json","package.json","scripts/build-web.js","supabase-schema.sql","supabase-stage2.sql","supabase-stage3.sql","supabase-stage4.sql"].forEach(p=>assert.ok(fs.existsSync(p),p)));
-process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed (100 total).\n");
+check("101 admin portal offers secure password reset",()=>has(admin,/resetPasswordForEmail/)&&has(admin,/id="forgotPassword"/));
+check("102 admin portal handles password recovery sessions",()=>has(admin,/PASSWORD_RECOVERY/)&&has(admin,/updateUser\(\{password\}\)/));
+check("103 signed-in administrators can change their password",()=>has(admin,/id="changePasswordForm"/)&&has(admin,/Password updated successfully/));
+check("104 role assignment remains server-controlled",()=>has(admin,/\["admin","staff"\]/)&&has(admin,/currentRole==="admin"/));
+process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
