@@ -40,5 +40,10 @@ assert.match(customer, /official FPI moringa farmer buying prices/i, "published 
 assert.doesNotMatch(customer, /images\.unsplash\.com/, "customer imagery must use official FPI assets, not generic stock photos");
 assert.match(customer, /static\.wixstatic\.com\/media\/b71d1d_/, "official FPI website photographs must be used");
 assert.match(customer, /__fpiContentRefreshBound/, "customer app must refresh shared admin-managed content when reopened");
+assert.match(customer, /Promise\.allSettled\(batch\.map/, "weather loading must preserve successful locations when one provider request fails");
+assert.match(customer, /const batchSize=4/, "weather requests must be throttled to avoid bursting the public forecast API");
+assert.match(customer, /AbortController\(\)/, "weather requests must time out instead of hanging indefinitely");
+assert.match(customer, /showing available readings/, "weather centre must report partial results honestly");
+
 assert.match(customer, /FPI is preparing the customer catalogue/, "empty catalogue must explain how staff publish products and prices");
 console.log("PASS FPI Admin installability, order management and CSV security regression checks");
