@@ -111,7 +111,7 @@ check("85 package declares Capacitor CLI",()=>assert.ok(pkg.devDependencies["@ca
 check("86 package has a private project flag",()=>assert.equal(pkg.private,true));
 check("87 Capacitor config uses FPI Android package ID",()=>assert.equal(JSON.parse(read("capacitor.config.json")).appId,"bw.co.farmersprideinternational.app"));
 check("88 Capacitor config uses generated www web directory",()=>assert.equal(JSON.parse(read("capacitor.config.json")).webDir,"www"));
-check("89 web build script includes admin page",()=>has(read("scripts/build-web.js"),/"admin\.html"/));
+check("89 customer web build excludes staff login page",()=>lacks(read("scripts/build-web.js"),/"admin\.html"/));
 check("90 web build script includes main app page",()=>has(read("scripts/build-web.js"),/"index\.html"/));
 check("91 web build script fails for missing required assets",()=>has(read("scripts/build-web.js"),/Required web asset is missing/));
 check("92 main page inline JavaScript parses",()=>inlineScripts(index).forEach((s,i)=>new vm.Script(s,{filename:"index-inline-"+i+".js"})));
