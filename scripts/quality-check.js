@@ -125,5 +125,6 @@ check("101 admin portal offers secure password reset",()=>has(admin,/resetPasswo
 check("102 admin portal handles password recovery sessions",()=>has(admin,/PASSWORD_RECOVERY/)&&has(admin,/updateUser\(\{password\}\)/));
 check("103 signed-in administrators can change their password",()=>has(admin,/id="changePasswordForm"/)&&has(admin,/Password updated successfully/));
 check("104 role assignment remains server-controlled",()=>has(admin,/\["admin","staff"\]/)&&has(admin,/currentRole==="admin"/));
+check("105 document head has no escaped newline text between link elements",()=>lacks(index,/>\\n<link/i));
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
