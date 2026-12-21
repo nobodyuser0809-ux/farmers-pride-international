@@ -19,7 +19,7 @@ Independent mobile-first agriculture and market-access platform for Farmer’s P
 - Customer accounts use Supabase Auth sign-up, sign-in and password recovery. Checkout order requests are stored in the FPI enquiries dashboard; payment is still manually confirmed by FPI.
 - The in-app assistant is branded Sadi. At present it uses the local FPI knowledge base, not the separate enterprise SADI AI backend; live AI requires a protected server-side integration.
 - `config.js` — Supabase project URL and public anon key only.
-- `supabase-schema.sql`, `supabase-stage2.sql`, `supabase-stage3.sql`, `supabase-stage4.sql`, `supabase-stage5.sql`, `supabase-stage6.sql` — database migrations. Stage 5 creates administrator-managed payment instructions and Stage 6 separates admin insert/update policies for Orange Money, MyZaka, Smega, BTC and local bank transfer.
+- `supabase-schema.sql`, `supabase-stage2.sql`, `supabase-stage3.sql`, `supabase-stage4.sql`, `supabase-stage5.sql`, `supabase-stage6.sql`, `supabase-stage7.sql` — database migrations. Stage 5 creates administrator-managed payment instructions and Stage 6 separates admin insert/update policies for Orange Money, MyZaka, Smega, BTC and local bank transfer.
 - `.github/workflows/android-debug.yml` — Android debug build and verification.
 - `capacitor.config.json`, `package.json`, `scripts/build-web.js` — Android/web build setup.
 - `manifest.webmanifest`, `sw.js`, `icon.svg` — installable PWA assets.
