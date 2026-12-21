@@ -47,7 +47,7 @@ check("21 main page references Open-Meteo forecast service",()=>has(index,/api\.
 check("22 main page loads Leaflet map library",()=>has(index,/leaflet@1\.9\.4\/dist\/leaflet\.js/i));
 check("23 main page loads map tiles from OpenStreetMap",()=>has(index,/tile\.openstreetmap\.org/i));
 check("24 main page has weather refresh control",()=>has(index,/\bid="weatherRefresh"/));
-check("25 main page has forecast location selector",()=>has(index,/\bid="weatherPlaces"/));
+check("25 main page has single selected-area weather selector",()=>has(index,/\\bid="weatherLocationSelect"/));
 check("26 main page has forecast display region",()=>has(index,/\bid="weatherForecast"/));
 check("27 main page has weather advice region",()=>has(index,/\bid="weatherAdvice"/));
 check("28 main page has forecast simulation controls",()=>has(index,/\bid="weatherPlay"/));
