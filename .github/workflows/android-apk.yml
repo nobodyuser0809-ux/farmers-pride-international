@@ -1,4 +1,4 @@
-name: Build FPI Android APK and Google Play AAB
+name: Build FPI Android APK and Google Play AAB release candidate
 
 on:
   workflow_dispatch:
