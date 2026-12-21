@@ -6,6 +6,12 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'admin.html'
+      - 'config.js'
+      - 'manifest.webmanifest'
+      - 'icon.svg'
+      - 'sw.js'
+      - 'package-lock.json'
       - '.github/workflows/android-debug.yml'
       - 'package.json'
       - 'scripts/**'
