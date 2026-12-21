@@ -247,7 +247,7 @@ input,select,textarea{border-radius:12px}
 <div id="items"></div>
 <div id="opts"><p class="m">Recurring orders are not enabled in this demo.</p>
 <label class="m" for="ship">Delivery</label><select id="ship" onchange="tot()" disabled></select></div>
-<h3>Your details</h3><input id="nm" placeholder="Full name"><input id="ph" type="tel" placeholder="Phone (used for mobile money and confirmation)"><input id="em" type="email" placeholder="Email (optional)">
+<h3>Your details</h3><input id="nm" placeholder="Full name"><input id="ph" type="tel" placeholder="Phone (used for mobile money and confirmation)"><input id="em" type="email" placeholder="Email (optional)"><label class="m"><input id="orderConsent" type="checkbox" style="width:auto"> I agree that FPI may use my contact details to process this order request.</label>
 <h3>Choose a payment method</h3><p class="m">Payment instructions are managed by FPI administrators. Transfers are confirmed by the FPI team; the app does not automatically verify mobile money, bank or crypto payments.</p><div id="paymentChoices"><p class="m">Loading payment methods…</p></div><div id="paymentInstructions" class="status-note" hidden></div>
 <div id="tt"></div><p class="status-note">Demo checkout only: no payment is taken and no order is sent to FPI. A secure backend, verified product catalogue, inventory, delivery rules and payment provider must be connected before launch.</p>
 <button class="btn" style="width:100%" onclick="place()">Place order</button><p class="m" id="err" role="alert" style="margin-top:8px"></p></div>
@@ -344,15 +344,23 @@ $("#opts").hidden=true;tot()}
 function tot(){let p=0,w=0;cart.forEach(x=>{const i=cartItem(x.id);if(i){if(product(x.id))p+=(i.price||0)*x.q;else w+=i.p*x.q}});
 const d=0,shipIndex=0,s=0,t=p+w;
 $("#tt").innerHTML=`<div class="card">`+(p?`<div class="row"><span>Products</span><span>${fmt(p)}</span></div>`:"")+(w?`<div class="row"><span>Workshops</span><span>${fmt(w)}</span></div>`:"")+(d?`<div class="row"><span>Auto-refill discount</span><span>−${fmt(d)}</span></div>`:"")+`<div class="row"><b>Total</b><b>${fmt(t)}</b></div></div>`;return t}
-function place(){const nm=$("#nm").value.trim(),ph=$("#ph").value.trim(),selected=$("input[name=pm]:checked"),pm=selected?selected.value:"Payment preference not selected",e=$("#err");
+async function place(){
+const nm=$("#nm").value.trim(),ph=$("#ph").value.trim(),email=$("#em").value.trim(),selected=$("input[name=pm]:checked"),pm=selected?selected.value:"",e=$("#err");
 if(!cart.length)return e.textContent="Your cart is empty.";
-if(!nm||!ph)return e.textContent="Enter your name and phone so we can confirm your order.";
-if(ph.replace(/\\D/g,"").length<7)return e.textContent="Please enter a valid phone number.";
-if(!selected)return e.textContent="Choose a payment preference for this demo summary.";
-const t=tot(),ref="FPI-DEMO-"+Math.random().toString(36).slice(2,7).toUpperCase(),rf="";
+if(!nm||(!ph&&!email))return e.textContent="Enter your name and a phone number or email address.";
+if(ph&&ph.replace(/\D/g,"").length<7)return e.textContent="Please enter a valid phone number.";
+if(!selected)return e.textContent="Choose a payment method.";
+if(!$("#orderConsent").checked)return e.textContent="Please agree to the order privacy notice.";
+const t=tot(),ref="FPI-"+Date.now().toString(36).toUpperCase(),lines=cart.map(x=>{const p=cartItem(x.id);return p.n+" × "+x.q}).join("\n");
+try{
+const c=fpiSupabase(),phone=ph.replace(/[^+\d]/g,"");
+const {error}=await c.from("enquiries").insert({kind:"product",name:nm,email:email||null,phone:email?null:phone,message:"Order request "+ref+"\n"+lines+"\nEstimated total: "+fmt(t)+"\nPayment method: "+pm,extra:{order_reference:ref,items:cart,total_bwp:t,payment_method:pm,customer_user_id:fpiUser?.id||null},consent:true});
+if(error)throw error;
 $("#form").hidden=true;$("#done").hidden=false;
-$("#done").innerHTML=`<h2>Order estimate ${ref}</h2><p>Thank you, ${esc(nm)}. Estimated total: ${fmt(t)}. Preferred payment: ${pm}.</p><p class="m">This is an order estimate only. No payment is taken and no order has been sent to FPI. Contact FPI directly to confirm stock, final prices and delivery before paying.</p><button class="btn" onclick="closeS()">Done</button>`;
-cart=[];save()}
+$("#done").innerHTML="<h2>Order request received</h2><p>Thank you, "+esc(nm)+". Reference: <b>"+ref+"</b>.</p><p>Estimated total: "+fmt(t)+". Payment method: "+esc(pm)+".</p><p class='m'>FPI must confirm availability, delivery and payment details. Do not send funds until FPI confirms directly. This is not proof of payment.</p><button class='btn' onclick='closeS()'>Done</button>";
+cart=[];save();
+}catch(err){console.error("FPI order request failed",err);e.textContent="Could not submit the order request. "+(err.message||"Please try again or contact FPI.")}
+}
 
 function say(t,c){$("#chat").insertAdjacentHTML("beforeend",`<div class="msg ${c}">${esc(t)}</div>`);$("#chat").lastChild.scrollIntoView({block:"nearest"})}
 function ask(q){const i=$("#ci");q=(typeof q=="string"?q:i.value).trim();if(!q)return;i.value="";say(q,"me");setTimeout(()=>say(SADI.reply(q),"bot"),300)}
