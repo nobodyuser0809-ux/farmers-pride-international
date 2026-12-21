@@ -95,11 +95,22 @@ jobs:
               gradle = f.read()
           version_code = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
           version_name = '"1.0.' + str(version_code) + '"'
-          # Replace existing values so later defaults cannot override the update version.
-          gradle, code_count = re.subn(r'(?m)^(\s*versionCode\s+).+$', lambda m: m.group(1) + str(version_code), gradle, count=1)
-          gradle, name_count = re.subn(r'(?m)^(\s*versionName\s+).+$', lambda m: m.group(1) + version_name, gradle, count=1)
+          # Update the existing Gradle declarations without regex escaping issues.
+          lines = gradle.splitlines()
+          code_count = 0
+          name_count = 0
+          for index, line in enumerate(lines):
+              stripped = line.lstrip()
+              indent = line[:len(line) - len(stripped)]
+              if stripped.startswith("versionCode " ) or stripped.startswith("versionCode ="):
+                  lines[index] = indent + "versionCode " + str(version_code)
+                  code_count += 1
+              elif stripped.startswith("versionName ") or stripped.startswith("versionName ="):
+                  lines[index] = indent + "versionName " + version_name
+                  name_count += 1
           if code_count != 1 or name_count != 1:
-              raise SystemExit("Could not replace existing Android versionCode/versionName (counts: %s/%s)" % (code_count, name_count))
+              raise SystemExit("Expected one existing versionCode and versionName (counts: %s/%s)" % (code_count, name_count))
+          gradle = "\n".join(lines) + "\n"
           with open(path, "w", encoding="utf-8") as f:
               f.write(gradle)
           print("FPI update version: 1.0." + str(version_code) + " (versionCode " + str(version_code) + ")")
