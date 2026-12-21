@@ -1,0 +1,21 @@
+"use strict";
+const fs = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+
+const html = fs.readFileSync("admin.html", "utf8");
+const match = html.match(/const cell=v=>\{([\s\S]*?)\};\s*const content=/);
+assert.ok(match, "CSV cell encoder must exist");
+const cell = vm.runInNewContext("(v => {" + match[1] + "})");
+assert.equal(cell("=1+1"), "\"'=1+1\"", "formula prefix must be neutralised");
+assert.equal(cell("  =1+1"), "\"'  =1+1\"", "leading whitespace before a formula must be neutralised");
+assert.equal(cell("\t@SUM(A1:A2)"), "\"'\t@SUM(A1:A2)\"", "leading control characters before a formula must be neutralised");
+assert.equal(cell(-12.5), "\"-12.5\"", "negative numeric values must remain numeric");
+assert.equal(cell("Farmer's Pride"), "\"Farmer's Pride\"", "ordinary text must remain unchanged");
+assert.match(html, /id="ordersTab"/, "the live Customer Orders tab must exist");
+assert.match(html, /section==="orders"/, "the orders view must filter real order requests");
+assert.match(html, /r\.kind==="product"&&r\.extra&&r\.extra\.order_reference/, "only genuine product order requests should appear");
+assert.match(html, /fpi_set_enquiry_status/, "order status changes must use the existing secured status RPC");
+assert.match(html, /setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),1000\)/, "download URL should be revoked after the browser starts downloading");
+assert.match(html, /document\.body\.appendChild\(a\)/, "download anchor should be attached for mobile browser compatibility");
+console.log("PASS FPI admin orders and CSV security regression checks (12 assertions)");
