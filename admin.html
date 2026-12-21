@@ -32,7 +32,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const cfg=window.FPI_CONFIG||{};
-let client=null, currentUser=null, currentRole=null, section="farmers", records=[];
+let client=null, currentUser=null, currentRole=null, enteringUserId=null, section="farmers", records=[];
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const statusOptions=s=>["new","contacted","closed"].map(x=>'<option value="'+x+'" '+(s===x?'selected':'')+'>'+x+'</option>').join("");
 function message(id,t,cls=""){const e=$(id);e.textContent=t;e.className=cls;}
@@ -40,19 +40,26 @@ async function start(){
  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){message("loginMsg","Admin portal is not configured yet. Add the Supabase URL and anon key to config.js.");return;}
  client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const {data:{session}}=await client.auth.getSession();if(session)await enter(session.user);
- client.auth.onAuthStateChange((_event,session)=>{if(session)enter(session.user);else leave();});
+ client.auth.onAuthStateChange((_event,session)=>{
+  // Supabase holds an internal auth lock while this callback runs. Defer all
+  // database work until the callback has returned to avoid a login deadlock.
+  setTimeout(()=>{if(session)void enter(session.user);else leave();},0);
+ });
 }
 async function enter(user){
+ if(currentUser?.id===user.id && !$("dashboard").classList.contains("hidden"))return;
+ if(enteringUserId===user.id)return;
+ enteringUserId=user.id;
  currentUser=user;
  let {data:roleRow,error}=await client.from("user_roles").select("role").eq("user_id",user.id).maybeSingle();
- if(error){message("loginMsg","Could not verify your account role. Contact the system administrator.");await client.auth.signOut();return;}
+ if(error){enteringUserId=null;message("loginMsg","Could not verify your account role. Contact the system administrator.");await client.auth.signOut();return;}
  currentRole=roleRow?.role||null;
  if(!currentRole){const {data:admin}=await client.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();if(admin)currentRole="admin";}
- if(!["admin","staff"].includes(currentRole)){message("loginMsg","This account has no FPI staff permission.");await client.auth.signOut();return;}
+ if(!["admin","staff"].includes(currentRole)){enteringUserId=null;message("loginMsg","This account has no FPI staff permission.");await client.auth.signOut();return;}
  $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");
- $("identity").textContent=user.email||"Signed in";$("role").textContent=currentRole.toUpperCase()+" ACCESS";await loadAll();
+ $("identity").textContent=user.email||"Signed in";enteringUserId=null;$("role").textContent=currentRole.toUpperCase()+" ACCESS";await loadAll();
 }
-function leave(){currentUser=null;currentRole=null;records=[];$("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");}
+function leave(){currentUser=null;currentRole=null;enteringUserId=null;records=[];$("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");}
 async function loadAll(){
  message("tableMsg","Loading records…");
  const [f,e]=await Promise.all([client.from("farmers").select("*").order("created_at",{ascending:false}).limit(500),client.from("enquiries").select("*").order("created_at",{ascending:false}).limit(500)]);
