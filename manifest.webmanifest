@@ -10,7 +10,7 @@
   "theme_color": "#1b4d27",
   "icons": [
     {
-      "src": "fpi-logo.png",
+      "src": "https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
