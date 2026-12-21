@@ -1,0 +1,6 @@
+{
+  "appId": "bw.co.farmersprideinternational.admin",
+  "appName": "FPI Admin",
+  "webDir": "admin-www",
+  "bundledWebRuntime": false
+}
