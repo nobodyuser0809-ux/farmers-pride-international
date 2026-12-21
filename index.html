@@ -293,8 +293,14 @@ const KB=[
 [/deliver|ship|courier|pick ?up|post|sprint/,"Delivery fees, courier partners and pickup arrangements are not yet confirmed in this demo. Contact FPI before ordering."],
 [/bulk|wholesale|pharmac|spa|export|quote|sample/,"For wholesale, partnership or export enquiries, contact FPI directly. Prices, product specifications and supply terms must be confirmed by FPI."],
 [/call|phone|help|contact|whatsapp|email|human/,"Open Help to call or email the official FPI contact details shown there."]];
-// FPI Guide is a local FAQ helper, not a connected AI model. A production AI service requires a protected backend.
-const SADI={reply(t){t=t.toLowerCase();const k=KB.find(k=>k[0].test(t));return k?k[1]:"I can help explain FPI’s RUAIPP and Agriculture-Based Clusters, moringa growing, the demo shop, workshops or support. For official details, visit farmersprideinternational.org or contact FPI."}};
+// Sadi AI runs through a protected Supabase Edge Function. The publishable key is public by design;
+// the OpenAI API key is stored only as a server-side Supabase Function secret.
+const SADI_CONFIG={
+  endpoint:"https://thrtlqgmcnlmbwfkiccx.supabase.co/functions/v1/sadi-chat",
+  publishableKey:"sb_publishable_o55qdO2f_wpVowdKE6XH4Q_Z9u1G5se"
+};
+const SADI={reply(t){t=t.toLowerCase();const k=KB.find(k=>k[0].test(t));return k?k[1]:"I can help with moringa growing, soil health, pests, FPI programmes, products, workshops and app support. For official prices, stock and dates, please confirm with FPI."}};
+let sadiHistory=[],sadiBusy=false;
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>"P"+n.toFixed(2),esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -365,8 +371,22 @@ cart=[];save();
 
 function say(t,c){$("#chat").insertAdjacentHTML("beforeend",`<div class="msg ${c}">${esc(t)}</div>`);$("#chat").lastChild.scrollIntoView({block:"nearest"})}
 function sadiSpeak(){const last=[...$("#chat").querySelectorAll(".bot")].slice(-1)[0];if(!last)return;if(!("speechSynthesis" in window)){say("Speech is not supported on this device.","bot");return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(last.textContent);u.lang="en-GB";const voices=window.speechSynthesis.getVoices();const female=voices.find(v=>/female|samantha|victoria|zira|aria|jenny|serena|susan/i.test(v.name)&&/^en/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(female)u.voice=female;u.rate=1;window.speechSynthesis.speak(u)}
-function ask(q){const i=$("#ci");q=(typeof q=="string"?q:i.value).trim();if(!q)return;i.value="";say(q,"me");setTimeout(()=>say(SADI.reply(q),"bot"),300)}
-function openGuide(){closeS();$("#guideS").classList.add("on");if(!$("#chat").children.length)say("Hi, I’m Sadi, your FPI assistant. I can help with moringa, FPI programmes, products and app support. I’m using FPI’s built-in knowledge for now; live AI chat needs a protected AI service.","bot")}
+async function ask(q){
+ const i=$("#ci");q=(typeof q==="string"?q:i.value).trim();if(!q||sadiBusy)return;i.value="";
+ say(q,"me");sadiHistory.push({role:"user",content:q});sadiBusy=true;
+ const send=$("#guideS button").find(b=>b.textContent.trim()==="Send");if(send)send.disabled=true;
+ say("I'm checking that for you…","bot");const pending=$("#chat").lastElementChild;
+ try{
+  const r=await fetch(SADI_CONFIG.endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":SADI_CONFIG.publishableKey},body:JSON.stringify({messages:sadiHistory.slice(-12)})});
+  const data=await r.json();if(!r.ok||!data.reply)throw new Error(data.error||"AI service unavailable");
+  pending.textContent=data.reply;sadiHistory.push({role:"assistant",content:data.reply});
+ }catch(err){
+  const fallback=SADI.reply(q);pending.textContent=fallback+" (I'm using the basic FPI help guide while the AI connection is being configured.)";
+  sadiHistory.push({role:"assistant",content:fallback});
+  console.warn("Sadi AI unavailable:",err);
+ }finally{sadiBusy=false;if(send)send.disabled=false;pending.scrollIntoView({block:"nearest"});}
+}
+function openGuide(){closeS();$("#guideS").classList.add("on");if(!$("#chat").children.length)say("Dumela! I’m Sadi, your FPI assistant. I can help with farming, moringa, soil health, pests, FPI programmes, products and market access. How can I help you today?","bot")}
 
 function tab(i){$$(".lp").forEach((e,j)=>e.classList.toggle("on",i==j));$$("#lt .chip").forEach((e,j)=>e.classList.toggle("on",i==j))}
 
