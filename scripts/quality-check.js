@@ -13,6 +13,7 @@ const schema = read("supabase-schema.sql");
 const stage2 = read("supabase-stage2.sql");
 const stage3 = read("supabase-stage3.sql");
 const stage4 = read("supabase-stage4.sql");
+const stage8 = read("supabase-stage8-reconciliation.sql");
 let passed = 0, failed = 0;
 function check(name, fn) {
   try { fn(); passed++; process.stdout.write("PASS " + String(passed + failed).padStart(2,"0") + " " + name + "\n"); }
@@ -126,5 +127,8 @@ check("102 admin portal handles password recovery sessions",()=>has(admin,/PASSW
 check("103 signed-in administrators can change their password",()=>has(admin,/id="changePasswordForm"/)&&has(admin,/Password updated successfully/));
 check("104 role assignment remains server-controlled",()=>has(admin,/\["admin","staff"\]/)&&has(admin,/currentRole==="admin"/));
 check("105 document head has no escaped newline text between link elements",()=>lacks(index,/>\\n<link/i));
+check("106 Stage 8 reconciliation migration is included",()=>has(stage8,/create table if not exists public\\.fpi_events/i)&&has(stage8,/create table if not exists public\\.fpi_products/i));
+check("107 Stage 8 admin write policies are role-restricted",()=>has(stage8,/admins insert products[\\s\\S]*fpi_has_role\\('admin'\\)/i)&&has(stage8,/admins update events[\\s\\S]*fpi_has_role\\('admin'\\)/i));
+check("108 Stage 8 storage bucket restricts uploads to admins",()=>has(stage8,/admins upload FPI product photos[\\s\\S]*fpi_has_role\\('admin'\\)/i));
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
