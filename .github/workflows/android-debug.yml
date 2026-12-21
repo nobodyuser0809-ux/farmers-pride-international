@@ -147,6 +147,9 @@ jobs:
 
       - name: Run Maestro Android emulator UI assertions
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # GitHub Linux runners can lack KVM. Android Emulator otherwise exits when the action disables acceleration.
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           # The APK targets SDK 35, but runtime coverage can run on API 30.
           # A lighter image is more reliable on GitHub's software-rendered Linux VM.
