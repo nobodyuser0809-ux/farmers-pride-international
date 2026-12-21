@@ -57,7 +57,8 @@ jobs:
         run: npm run test:admin
 
       - name: Generate standalone Admin Android project
-        run: cp capacitor.admin.config.json capacitor.config.json
+        run: |
+          cp capacitor.admin.config.json capacitor.config.json
           npx cap add android
 
       - name: Sync Admin assets
