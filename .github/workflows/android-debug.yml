@@ -51,6 +51,9 @@ jobs:
       - name: Run 100 FPI quality and security checks
         run: node scripts/quality-check.js
 
+      - name: Run admin CSV security regression checks
+        run: npm run test:admin
+
       - name: Generate Android project
         run: npx cap add android
 
