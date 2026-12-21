@@ -8,7 +8,7 @@ The administration portal is a separate page from the public FPI shop:
 
 ## Existing administrator
 
-The connected FPI Supabase project already has an authenticated user assigned the `admin` role in `public.user_roles`. No new role row is required for that account. If its password is unknown, use **Forgot password?** on the admin sign-in page. Supabase sends the reset email to the account address.
+The connected FPI Supabase project currently has two accounts assigned the `admin` role in `public.user_roles`. Verify the intended account emails under Supabase Dashboard → Authentication → Users before launch. Do not assume a role count proves that a particular person has access. If its password is unknown, use **Forgot password?** on the admin sign-in page. Supabase sends the reset email to the account address.
 
 For password recovery to return to the app, configure the deployed FPI URL in Supabase Dashboard → Authentication → URL Configuration → Redirect URLs. Keep the Site URL set to the deployed FPI site. Do not add wildcard redirects.
 
