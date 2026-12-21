@@ -256,7 +256,7 @@ input,select,textarea{border-radius:12px}
 <div class="sheet" id="guideS" role="dialog" aria-modal="true" aria-label="Sadi assistant" onclick="if(event.target==this)closeS()"><div>
 <div class="row"><h2 style="margin:0">Sadi</h2><button class="q" onclick="closeS()" aria-label="Close">✕</button></div>
 <div id="chat"></div><div class="chips" id="sug"></div>
-<div class="row" style="flex-wrap:nowrap"><input id="ci" placeholder="Ask Sadi about farming, products or FPI" style="margin:0"><button class="btn" onclick="ask()">Send</button></div></div></div>
+<div class="row" style="flex-wrap:nowrap"><input id="ci" placeholder="Ask Sadi about farming, products or FPI" style="margin:0"><button class="btn" onclick="ask()">Send</button><button class="btn alt" onclick="sadiSpeak()">Speak</button></div></div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
@@ -363,6 +363,7 @@ cart=[];save();
 }
 
 function say(t,c){$("#chat").insertAdjacentHTML("beforeend",`<div class="msg ${c}">${esc(t)}</div>`);$("#chat").lastChild.scrollIntoView({block:"nearest"})}
+function sadiSpeak(){const last=[...$("#chat").querySelectorAll(".bot")].slice(-1)[0];if(!last)return;if(!("speechSynthesis" in window)){say("Speech is not supported on this device.","bot");return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(last.textContent);u.lang="en-GB";const voices=window.speechSynthesis.getVoices();const female=voices.find(v=>/female|samantha|victoria|zira|aria|jenny|serena|susan/i.test(v.name)&&/^en/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(female)u.voice=female;u.rate=1;window.speechSynthesis.speak(u)}
 function ask(q){const i=$("#ci");q=(typeof q=="string"?q:i.value).trim();if(!q)return;i.value="";say(q,"me");setTimeout(()=>say(SADI.reply(q),"bot"),300)}
 function openGuide(){closeS();$("#guideS").classList.add("on");if(!$("#chat").children.length)say("Hi, I’m Sadi, your FPI assistant. I can help with moringa, FPI programmes, products and app support. I’m using FPI’s built-in knowledge for now; live AI chat needs a protected AI service.","bot")}
 
