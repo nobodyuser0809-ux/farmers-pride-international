@@ -52,11 +52,29 @@ jobs:
       - name: Build web assets
         run: npm run build
 
+      - name: Run FPI static quality and security checks
+        run: node scripts/quality-check.js
+
       - name: Create Android project
         run: npx cap add android
 
       - name: Sync Capacitor assets
         run: npx cap sync android
+
+      - name: Apply official FPI launcher icon
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y imagemagick
+          RES=android/app/src/main/res
+          rm -rf "$RES/mipmap-anydpi-v26"
+          for spec in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            density="${spec%%:*}"
+            pixels="${spec##*:}"
+            mkdir -p "$RES/mipmap-$density"
+            convert fpi-logo.png -thumbnail "${pixels}x${pixels}" -background white -gravity center -extent "${pixels}x${pixels}" "$RES/mipmap-$density/ic_launcher.png"
+            cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
+          done
+          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
 
       - name: Configure Android version and release signing
         run: |
