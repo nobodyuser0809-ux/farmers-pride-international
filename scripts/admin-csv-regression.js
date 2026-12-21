@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const html = fs.readFileSync("admin.html", "utf8");
+const index = fs.readFileSync("index.html", "utf8");
 const match = html.match(/const cell=v=>\{([\s\S]*?)\};\s*const content=/);
 assert.ok(match, "CSV cell encoder must exist");
 const cell = vm.runInNewContext("(v => {" + match[1] + "})");
@@ -14,4 +15,9 @@ assert.equal(cell("Farmer's Pride"), "\"Farmer's Pride\"", "ordinary text must r
 assert.equal(cell('He said "yes"'), "\"He said \"\"yes\"\"\"", "CSV quotes must be escaped");
 assert.match(html, /setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),1000\)/, "download URL should be revoked after browser starts download");
 assert.match(html, /document\.body\.appendChild\(a\)/, "download anchor should be attached for mobile browser compatibility");
-console.log("PASS FPI admin CSV regression checks (8 assertions)");
+assert.match(index, /ph\.replace\(\/\\D\/g/, "checkout phone validation must strip non-digits");
+assert.doesNotMatch(index, /ph\.replace\(\/\\\\D\/g/, "checkout phone validation must not use an over-escaped regex");
+assert.match(index, /const MAX_CART_QTY=99/, "cart quantities must have a safe upper bound");
+assert.match(index, /Array\.isArray\(stored\)[\s\S]*?Math\.min\(MAX_CART_QTY/, "persisted cart data must be type-checked and quantity-clamped");
+assert.match(index, /function qty\(id,n\)[\s\S]*?Math\.min\(MAX_CART_QTY/, "cart quantity updates must be clamped");
+console.log("PASS FPI admin and storefront regression checks (13 assertions)");
