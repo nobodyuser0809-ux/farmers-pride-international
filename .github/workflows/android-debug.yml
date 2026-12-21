@@ -9,6 +9,7 @@ on:
       - '.github/workflows/android-debug.yml'
       - 'package.json'
       - 'scripts/**'
+      - '.maestro/**'
       - 'capacitor.config.json'
 
 permissions:
