@@ -208,18 +208,20 @@ async function loadAll(){
  }
 }
 function render(){
- const all=window.fpiData?.[section]||[],q=$("search").value.toLowerCase(),st=$("filter").value;
+ const source=window.fpiData||{};
+ const all=section==="orders"?(source.enquiries||[]).filter(r=>r.kind==="product"&&r.extra&&r.extra.order_reference):(source[section]||[]);
+ const q=$("search").value.toLowerCase(),st=$("filter").value;
+ const farmer=section==="farmers",order=section==="orders";
  records=all.filter(r=>(st==="all"||r.status===st)&&Object.values(r).some(v=>String(v??"").toLowerCase().includes(q)));
- const farmer=section==="farmers";
- const cols=farmer?["Name","Phone","Email","District","Interest","Created","Status","Actions"]:["Name","Contact","Type","Message","Created","Status","Actions"];
+ const cols=farmer?["Name","Phone","Email","District","Interest","Created","Status","Actions"]:order?["Order reference","Customer","Contact","Order details","Estimated total","Created","Status","Actions"]:["Name","Contact","Type","Message","Created","Status","Actions"];
  $("thead").innerHTML="<tr>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr>";
  $("tbody").innerHTML=records.map(r=>{
- const contact=[r.phone,r.email].filter(Boolean).join(" / ");
- const cells=farmer?[r.name,r.phone,r.email,r.district,r.interest,new Date(r.created_at).toLocaleDateString()]:order?[r.extra?.order_reference,r.name,contact,r.message,Number(r.extra?.total_bwp||0).toLocaleString("en-BW",{style:"currency",currency:"BWP"}),new Date(r.created_at).toLocaleDateString()]:[r.name,contact,r.kind,r.message,new Date(r.created_at).toLocaleDateString()];
- const id=safe(r.id);
- const status='<select class="status" data-status="'+id+'" aria-label="Update status for '+safe(r.name)+'">'+statusOptions(r.status)+'</select>';
- const del=currentRole==="admin"?' <button class="danger" data-delete="'+id+'">Delete</button>':"";
- return "<tr>"+cells.map(v=>"<td>"+safe(v||"—")+"</td>").join("")+"<td>"+status+"</td><td>"+del+"</td></tr>";
+  const contact=[r.phone,r.email].filter(Boolean).join(" / ");
+  const cells=farmer?[r.name,r.phone,r.email,r.district,r.interest,new Date(r.created_at).toLocaleDateString()]:order?[r.extra.order_reference,r.name,contact,r.message,Number(r.extra.total_bwp||0).toLocaleString("en-BW",{style:"currency",currency:"BWP"}),new Date(r.created_at).toLocaleDateString()]:[r.name,contact,r.kind,r.message,new Date(r.created_at).toLocaleDateString()];
+  const id=safe(r.id);
+  const status='<select class="status" data-status="'+id+'" aria-label="Update status for '+safe(r.name)+'">'+statusOptions(r.status)+'</select>';
+  const del=currentRole==="admin"?' <button class="danger" data-delete="'+id+'">Delete</button>':"";
+  return "<tr>"+cells.map(v=>"<td>"+safe(v||"—")+"</td>").join("")+"<td>"+status+"</td><td>"+del+"</td></tr>";
  }).join("");
  message("tableMsg",records.length+" record(s) shown.");
  document.querySelectorAll("[data-status]").forEach(el=>el.addEventListener("change",()=>changeStatus(el.dataset.status,el.value)));
