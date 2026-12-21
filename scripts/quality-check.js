@@ -127,8 +127,8 @@ check("102 admin portal handles password recovery sessions",()=>has(admin,/PASSW
 check("103 signed-in administrators can change their password",()=>has(admin,/id="changePasswordForm"/)&&has(admin,/Password updated successfully/));
 check("104 role assignment remains server-controlled",()=>has(admin,/\["admin","staff"\]/)&&has(admin,/currentRole==="admin"/));
 check("105 document head has no escaped newline text between link elements",()=>lacks(index,/>\\n<link/i));
-check("106 Stage 8 reconciliation migration is included",()=>has(stage8,/create table if not exists public\\.fpi_events/i)&&has(stage8,/create table if not exists public\\.fpi_products/i));
-check("107 Stage 8 admin write policies are role-restricted",()=>has(stage8,/admins insert products[\\s\\S]*fpi_has_role\\('admin'\\)/i)&&has(stage8,/admins update events[\\s\\S]*fpi_has_role\\('admin'\\)/i));
-check("108 Stage 8 storage bucket restricts uploads to admins",()=>has(stage8,/admins upload FPI product photos[\\s\\S]*fpi_has_role\\('admin'\\)/i));
+check("106 Stage 8 reconciliation migration is included",()=>assert.ok(stage8.includes("create table if not exists public.fpi_events")&&stage8.includes("create table if not exists public.fpi_products")));
+check("107 Stage 8 admin write policies are role-restricted",()=>assert.ok(stage8.includes("create policy \"admins insert products\"")&&stage8.includes("with check(public.fpi_has_role('admin'))")&&stage8.includes("create policy \"admins update events\"")));
+check("108 Stage 8 storage bucket restricts uploads to admins",()=>assert.ok(stage8.includes("create policy \"admins upload FPI product photos\"")&&stage8.includes("bucket_id='fpi-products' and public.fpi_has_role('admin')")));
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
