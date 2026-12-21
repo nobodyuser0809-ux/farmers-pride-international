@@ -23,6 +23,64 @@
 <div class="panel" id="paymentsPanel"><h2>Payment methods & instructions</h2><p class="muted">Enable the payment methods customers can use. Add the verified account details below; only administrators can change these settings.</p><form id="paymentSettingsForm">
 <div class="notice">Do not publish details until you have checked every number, account name and wallet address. Cryptocurrency transfers cannot be reversed easily.</div>
 <div id="paymentFields"></div><button type="submit">Save payment settings</button><p id="paymentMsg" class="muted" role="status"></p></form></div>
+
+<div class="panel" id="contentStudio">
+<h2>FPI Content & Operations Studio</h2>
+<p class="muted">Manage calendar events, moringa learning content, products and announcements. Changes are stored online, not inside this APK.</p>
+<div class="tabs" style="margin:12px 0">
+<button type="button" data-studio-tab="events">Calendar</button>
+<button type="button" class="secondary" data-studio-tab="knowledge">Moringa knowledge</button>
+<button type="button" class="secondary" data-studio-tab="products">Products & photos</button>
+<button type="button" class="secondary" data-studio-tab="announcements">Messages</button>
+</div>
+<section data-studio-panel="events">
+<h3>Calendar events</h3>
+<form id="eventForm">
+<input type="hidden" id="eventId">
+<label>Event title</label><input id="eventTitle" maxlength="160" required style="width:100%">
+<label>Description</label><textarea id="eventDescription" maxlength="3000" style="width:100%;min-height:70px"></textarea>
+<div class="row"><div style="flex:1"><label>Starts</label><input id="eventStart" type="datetime-local" required style="width:100%"></div><div style="flex:1"><label>Ends (optional)</label><input id="eventEnd" type="datetime-local" style="width:100%"></div></div>
+<label>Location</label><input id="eventLocation" maxlength="240" style="width:100%">
+<label><input id="eventPublished" type="checkbox" style="width:auto"> Publish on FPI calendar</label>
+<div class="row"><button type="submit">Save event</button><button type="button" class="secondary" id="eventClear">Clear form</button></div><p id="eventMsg" class="muted" role="status"></p></form>
+<div id="eventList"></div>
+</section>
+<section data-studio-panel="knowledge" class="hidden">
+<h3>Moringa knowledge library</h3>
+<form id="knowledgeForm">
+<input type="hidden" id="knowledgeId">
+<label>Article title</label><input id="knowledgeTitle" maxlength="180" required style="width:100%">
+<label>Category</label><input id="knowledgeCategory" maxlength="80" value="Moringa" style="width:100%">
+<label>Article content</label><textarea id="knowledgeBody" maxlength="12000" required style="width:100%;min-height:150px"></textarea>
+<label><input id="knowledgePublished" type="checkbox" style="width:auto"> Publish article</label>
+<div class="row"><button type="submit">Save article</button><button type="button" class="secondary" id="knowledgeClear">Clear form</button></div><p id="knowledgeMsg" class="muted" role="status"></p></form>
+<div id="knowledgeList"></div>
+</section>
+<section data-studio-panel="products" class="hidden">
+<h3>Product catalogue</h3>
+<form id="productForm">
+<input type="hidden" id="productId">
+<label>Product name</label><input id="productName" maxlength="160" required style="width:100%">
+<label>Description</label><textarea id="productDescription" maxlength="3000" style="width:100%;min-height:70px"></textarea>
+<div class="row"><div style="flex:1"><label>Price</label><input id="productPrice" type="number" min="0" step="0.01" style="width:100%"></div><div style="flex:1"><label>Currency</label><select id="productCurrency" style="width:100%"><option>BWP</option><option>USD</option><option>ZAR</option></select></div></div>
+<label>Category</label><input id="productCategory" maxlength="80" value="Moringa" style="width:100%">
+<label>Product photo (JPG, PNG or WebP; max 5 MB)</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%">
+<label><input id="productAvailable" type="checkbox" checked style="width:auto"> In stock / available</label>
+<label><input id="productPublished" type="checkbox" style="width:auto"> Publish in customer shop</label>
+<div class="row"><button type="submit">Save product</button><button type="button" class="secondary" id="productClear">Clear form</button></div><p id="productMsg" class="muted" role="status"></p><img id="productPreview" alt="Selected product photo preview" style="display:none;max-width:150px;max-height:120px;object-fit:contain;margin-top:8px">
+</form><div id="productList"></div>
+</section>
+<section data-studio-panel="announcements" class="hidden">
+<h3>Message all FPI account holders</h3>
+<p class="notice">This creates an in-app announcement visible to signed-in FPI users. Email, SMS and WhatsApp delivery are not connected yet.</p>
+<form id="announcementForm">
+<label>Message title</label><input id="announcementTitle" maxlength="180" required style="width:100%">
+<label>Message</label><textarea id="announcementMessage" maxlength="4000" required style="width:100%;min-height:100px"></textarea>
+<label><input id="announcementConfirm" type="checkbox" required style="width:auto"> I have checked this message and want to publish it to all FPI users.</label>
+<button type="submit">Publish announcement to all users</button><p id="announcementMsg" class="muted" role="status"></p>
+</form><div id="announcementList"></div>
+</section>
+</div>
 <div class="panel">
 <div class="tabs"><button id="farmersTab" aria-pressed="true">Farmers</button><button id="enquiriesTab" class="secondary" aria-pressed="false">Enquiries</button></div>
 <div class="row" style="margin-top:14px"><input id="search" placeholder="Search name, phone, email or district" aria-label="Search records"><select id="filter" aria-label="Filter status"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select><button id="refresh" class="secondary">Refresh</button><button id="export" class="secondary">Export CSV</button></div>
@@ -200,6 +258,93 @@ $("logout").addEventListener("click",()=>client.auth.signOut());
 $("farmersTab").addEventListener("click",()=>{section="farmers";$("farmersTab").setAttribute("aria-pressed","true");$("enquiriesTab").setAttribute("aria-pressed","false");$("farmersTab").className="";$("enquiriesTab").className="secondary";render();});
 $("enquiriesTab").addEventListener("click",()=>{section="enquiries";$("enquiriesTab").setAttribute("aria-pressed","true");$("farmersTab").setAttribute("aria-pressed","false");$("enquiriesTab").className="";$("farmersTab").className="secondary";render();});
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);$("refresh").addEventListener("click",loadAll);$("export").addEventListener("click",csv);
+
+async function studioLoad(table,target){
+ const {data,error}=await client.from(table).select("*").order(table==="fpi_events"?"starts_at":"created_at",{ascending:false}).limit(100);
+ if(error){$(target).textContent="Could not load: "+error.message;return [];}
+ return data||[];
+}
+function studioCard(title,sub,buttons){return '<div class="payment-method"><div class="row"><b>'+safe(title)+'</b><span>'+sub+'</span></div>'+buttons+'</div>'}
+async function studioRefresh(){
+ if(currentRole!=="admin")return;
+ const ev=await studioLoad("fpi_events","eventList");
+ $("eventList").innerHTML=ev.map(x=>studioCard(safe(x.title),x.published?"Published":"Draft",'<button type="button" class="secondary" data-edit-event="'+x.id+'">Edit</button> <button type="button" class="danger" data-del-event="'+x.id+'">Delete</button>')).join("");
+ const kn=await studioLoad("fpi_knowledge","knowledgeList");
+ $("knowledgeList").innerHTML=kn.map(x=>studioCard(safe(x.title),x.published?"Published":"Draft",'<button type="button" class="secondary" data-edit-knowledge="'+x.id+'">Edit</button> <button type="button" class="danger" data-del-knowledge="'+x.id+'">Delete</button>')).join("");
+ const pr=await studioLoad("fpi_products","productList");
+ $("productList").innerHTML=pr.map(x=>studioCard(safe(x.name),safe(x.currency+" "+(x.price??"—"))+' · '+(x.published?"Published":"Draft"),(x.image_url?'<img src="'+safe(x.image_url)+'" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:8px"> ':'')+'<button type="button" class="secondary" data-edit-product="'+x.id+'">Edit</button> <button type="button" class="danger" data-del-product="'+x.id+'">Delete</button>')).join("");
+ const an=await studioLoad("fpi_announcements","announcementList");
+ $("announcementList").innerHTML=an.map(x=>studioCard(safe(x.title),new Date(x.published_at).toLocaleString(),'<p>'+safe(x.message)+'</p>')).join("");
+}
+function studioMsg(id,text,cls){message(id,text,cls||"muted")}
+function clearStudioForm(prefix){
+ const form=$(prefix+"Form");if(form)form.reset();
+ const id=$(prefix+"Id");if(id)id.value="";
+}
+$("contentStudio").querySelectorAll("[data-studio-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+ $("contentStudio").querySelectorAll("[data-studio-tab]").forEach(b=>b.className=b===btn?"":"secondary");
+ $("contentStudio").querySelectorAll("[data-studio-panel]").forEach(p=>p.classList.toggle("hidden",p.dataset.studioPanel!==btn.dataset.studioTab));
+}));
+$("eventClear").addEventListener("click",()=>clearStudioForm("event"));
+$("knowledgeClear").addEventListener("click",()=>clearStudioForm("knowledge"));
+$("productClear").addEventListener("click",()=>{clearStudioForm("product");$("productPreview").style.display="none";});
+$("eventForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(currentRole!=="admin")return;
+ const id=$("eventId").value;
+ const row={title:$("eventTitle").value.trim(),description:$("eventDescription").value.trim(),starts_at:new Date($("eventStart").value).toISOString(),ends_at:$("eventEnd").value?new Date($("eventEnd").value).toISOString():null,location:$("eventLocation").value.trim(),published:$("eventPublished").checked,updated_at:new Date().toISOString(),created_by:currentUser.id};
+ const q=id?client.from("fpi_events").update(row).eq("id",id):client.from("fpi_events").insert(row);
+ const {error}=await q;if(error){studioMsg("eventMsg","Save failed: "+error.message,"error");return;}clearStudioForm("event");studioMsg("eventMsg","Calendar event saved.");await studioRefresh();
+});
+$("knowledgeForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(currentRole!=="admin")return;
+ const id=$("knowledgeId").value;
+ const row={title:$("knowledgeTitle").value.trim(),category:$("knowledgeCategory").value.trim()||"Moringa",body:$("knowledgeBody").value.trim(),published:$("knowledgePublished").checked,updated_at:new Date().toISOString(),created_by:currentUser.id};
+ const q=id?client.from("fpi_knowledge").update(row).eq("id",id):client.from("fpi_knowledge").insert(row);
+ const {error}=await q;if(error){studioMsg("knowledgeMsg","Save failed: "+error.message,"error");return;}clearStudioForm("knowledge");studioMsg("knowledgeMsg","Knowledge article saved.");await studioRefresh();
+});
+$("productImage").addEventListener("change",()=>{const f=$("productImage").files[0],p=$("productPreview");if(!f){p.style.display="none";return;}if(f.size>5242880){studioMsg("productMsg","Photo exceeds 5 MB.","error");$("productImage").value="";return;}p.src=URL.createObjectURL(f);p.style.display="block";});
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(currentRole!=="admin")return;
+ const id=$("productId").value;let image_url="";
+ const {data:existing}=id?await client.from("fpi_products").select("image_url").eq("id",id).maybeSingle():{data:null};
+ image_url=existing?.image_url||"";
+ const file=$("productImage").files[0];
+ if(file){
+  if(file.size>5242880){studioMsg("productMsg","Photo exceeds 5 MB.","error");return;}
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path="catalogue/"+(id||crypto.randomUUID())+"-"+Date.now()+"."+ext;
+  const {data:up,error:uploadError}=await client.storage.from("fpi-products").upload(path,file,{contentType:file.type,upsert:true});
+  if(uploadError){studioMsg("productMsg","Photo upload failed: "+uploadError.message,"error");return;}
+  image_url=client.storage.from("fpi-products").getPublicUrl(up.path).data.publicUrl;
+ }
+ const raw=$("productPrice").value;
+ const row={name:$("productName").value.trim(),description:$("productDescription").value.trim(),price:raw===""?null:Number(raw),currency:$("productCurrency").value,image_url,category:$("productCategory").value.trim()||"Moringa",available:$("productAvailable").checked,published:$("productPublished").checked,updated_at:new Date().toISOString(),created_by:currentUser.id};
+ const q=id?client.from("fpi_products").update(row).eq("id",id):client.from("fpi_products").insert(row);
+ const {error}=await q;if(error){studioMsg("productMsg","Save failed: "+error.message,"error");return;}clearStudioForm("product");$("productPreview").style.display="none";studioMsg("productMsg","Product and photo saved.");await studioRefresh();
+});
+$("announcementForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(currentRole!=="admin"||!$("announcementConfirm").checked)return;
+ const row={title:$("announcementTitle").value.trim(),message:$("announcementMessage").value.trim(),audience:"all",created_by:currentUser.id};
+ const {error}=await client.from("fpi_announcements").insert(row);if(error){studioMsg("announcementMsg","Publish failed: "+error.message,"error");return;}
+ $("announcementForm").reset();studioMsg("announcementMsg","Announcement published in the FPI app for all users.");await studioRefresh();
+});
+$("contentStudio").addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b||currentRole!=="admin")return;
+ const map=[["event","fpi_events"],["knowledge","fpi_knowledge"],["product","fpi_products"]];
+ for(const [kind,table] of map){
+  const edit=b.dataset["edit"+kind[0].toUpperCase()+kind.slice(1)];
+  const del=b.dataset["del"+kind[0].toUpperCase()+kind.slice(1)];
+  if(edit){
+   const {data,error}=await client.from(table).select("*").eq("id",edit).single();if(error)continue;
+   if(kind==="event"){$("eventId").value=data.id;$("eventTitle").value=data.title;$("eventDescription").value=data.description;$("eventStart").value=new Date(data.starts_at).toISOString().slice(0,16);$("eventEnd").value=data.ends_at?new Date(data.ends_at).toISOString().slice(0,16):"";$("eventLocation").value=data.location;$("eventPublished").checked=data.published;}
+   if(kind==="knowledge"){$("knowledgeId").value=data.id;$("knowledgeTitle").value=data.title;$("knowledgeCategory").value=data.category;$("knowledgeBody").value=data.body;$("knowledgePublished").checked=data.published;}
+   if(kind==="product"){$("productId").value=data.id;$("productName").value=data.name;$("productDescription").value=data.description;$("productPrice").value=data.price??"";$("productCurrency").value=data.currency;$("productCategory").value=data.category;$("productAvailable").checked=data.available;$("productPublished").checked=data.published;if(data.image_url){$("productPreview").src=data.image_url;$("productPreview").style.display="block";}}
+   const tab=kind==="event"?"events":kind==="knowledge"?"knowledge":"products";$("contentStudio").querySelector('[data-studio-tab="'+tab+'"]').click();return;
+  }
+  if(del&&confirm("Delete this "+kind+" item?")){const {error}=await client.from(table).delete().eq("id",del);if(error)alert("Delete failed: "+error.message);await studioRefresh();return;}
+ }
+});
+
 start();
 })();
 </script>
