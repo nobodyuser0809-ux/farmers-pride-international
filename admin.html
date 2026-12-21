@@ -139,7 +139,7 @@ async function enter(user){
   currentUser=user;
   $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");
   $("identity").textContent=user.email||"Signed in";$("role").textContent=currentRole.toUpperCase()+" ACCESS";
-  await loadAll();await loadPaymentSettings();
+  await loadAll();await loadPaymentSettings();await studioRefresh();
  }catch(err){
   console.error("FPI admin access check failed",err);
   currentUser=null;currentRole=null;
