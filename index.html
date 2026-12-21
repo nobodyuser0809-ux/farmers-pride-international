@@ -96,7 +96,20 @@ input,select,textarea{border-radius:12px}
 @media(min-width:760px){.sheet{align-items:center;padding:20px}.sheet>div{border-radius:22px;max-height:85vh}.feature img{height:150px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
+
+/* FPI Weather Centre */
+#fpiWeatherMap{height:360px;width:100%;border-radius:14px;overflow:hidden;margin-top:12px;background:#e5eee3;z-index:1}
+.weather-places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.weather-place{border:1px solid var(--line);border-radius:13px;padding:11px;background:var(--bg);cursor:pointer;text-align:left;color:var(--ink);min-width:0}
+.weather-place.active{outline:2px solid var(--g);background:var(--g2)}
+.weather-place b{display:block}.weather-temp{font-size:22px;font-weight:800;color:var(--g)}
+.weather-marker{background:var(--card);border:2px solid var(--g);border-radius:12px;padding:5px 8px;box-shadow:0 2px 8px #0002;font:700 13px system-ui;white-space:nowrap;color:var(--ink)}
+.weather-day{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.weather-day:last-child{border:0}
+@media(max-width:420px){.weather-places{grid-template-columns:1fr}#fpiWeatherMap{height:310px}}
+
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -160,7 +173,16 @@ input,select,textarea{border-radius:12px}
 <div class="tip">Moringa is a food supplement, not a medicine. Avoid root and bark in pregnancy. If you are pregnant, breastfeeding or take medicine for diabetes, blood pressure or thyroid, check with your doctor first.</div></div>
 </section>
 
-<section class="view" id="weather"><h2>Botswana weather map</h2><p class="m">Explore the local area on the map. This first version uses Google Maps for the map view; live Google Weather conditions, rainfall layers and forecasts still need a secured Google Weather API connection.</p><div class="card"><h3>Map: Gaborone and surrounding areas</h3><div style="position:relative;width:100%;height:360px;border-radius:14px;overflow:hidden"><iframe title="Google Map centred on Gaborone, Botswana" width="100%" height="100%" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Gaborone,Botswana&z=7&output=embed"></iframe></div><p class="m" style="margin-top:8px"><a href="https://www.google.com/maps/@-24.6282,25.9231,7z" target="_blank" rel="noopener">Open larger Google Map ↗</a></p></div><div class="card"><h3>Weather layers and forecast connection</h3><p class="m">Google Maps Platform Weather provides current conditions, hourly and daily forecasts, severe-weather alerts and precipitation map tiles. To show those live layers inside FPI, the project needs a Google Cloud Weather API key and a secure server-side connection. The key must not be placed in this public app code.</p><p><a class="btn alt" href="https://developers.google.com/maps/documentation/weather/" target="_blank" rel="noopener">Google Weather API setup ↗</a></p><p class="status-note">Live weather is not connected yet. No live temperature, rainfall or alert values are being displayed as if verified.</p></div><div class="card"><h3>Why weather matters to farmers</h3><p class="m">Use rainfall outlooks, temperature, wind and severe-weather information to support irrigation planning, field work, seedling care and harvest decisions. Forecasts are guidance, not a guarantee; confirm important decisions with local agricultural advice.</p></div></section>
+<section class="view" id="weather">
+<h2>FPI Weather Centre</h2>
+<p class="m">A farmer-focused weather service for Botswana. Explore local conditions, rainfall outlooks and practical field guidance.</p>
+<div class="weather-summary card"><div class="row"><div><h3 style="margin:0">Botswana farming weather</h3><p class="m" id="weatherUpdated">Live data loads when you open this page.</p></div><button class="btn alt" id="weatherRefresh" onclick="loadFpiWeather()">↻ Refresh</button></div><div id="weatherStatus" class="status-note" style="margin-top:10px">Connecting to the weather service…</div></div>
+<div class="card"><div class="row"><h3 style="margin:0">Weather map</h3><span class="m">OpenStreetMap · FPI layout</span></div><div id="fpiWeatherMap" role="application" aria-label="Interactive map of weather conditions across Botswana"></div><p class="m" style="margin-top:8px">Tap a location marker to view its current conditions. Map data © OpenStreetMap contributors.</p></div>
+<div class="card"><h3>Weather across farming areas</h3><div id="weatherPlaces" class="weather-places"><p class="m">Loading regional readings…</p></div></div>
+<div class="card"><h3>7-day outlook</h3><p class="m">Select a location above to see its daily forecast.</p><div id="weatherForecast"><p class="m">Forecast will appear after weather data loads.</p></div></div>
+<div class="card"><h3>Farming guidance</h3><div id="weatherAdvice"><p class="m">Advice will be based on the latest available conditions.</p></div><p class="m">Forecasts are guidance, not guarantees. Check local conditions and agricultural extension advice before major field decisions.</p></div>
+<div class="m">Weather data: Open-Meteo forecast service. Readings are retrieved live when this page is opened; coverage and forecast accuracy vary by location.</div>
+</section>
 <section class="view" id="workshops"><h2>Workshops</h2><p class="status-note">Illustrative calendar only. Confirm actual workshop dates, locations, fees and registration with FPI before making plans.</p><p class="m">Paid, hands-on training from the FPI team. Book a seat and pay at checkout.</p>
 <div class="row"><button class="q" onclick="mon(-1)" aria-label="Previous month">‹</button><h3 id="mt" style="margin:0"></h3><button class="q" onclick="mon(1)" aria-label="Next month">›</button></div>
 <div class="cal" id="cal"></div><div id="wl"></div></section>
@@ -205,6 +227,7 @@ input,select,textarea{border-radius:12px}
 <div id="chat"></div><div class="chips" id="sug"></div>
 <div class="row" style="flex-wrap:nowrap"><input id="ci" placeholder="Ask about moringa, orders, workshops" style="margin:0"><button class="btn" onclick="ask()">Send</button></div></div></div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 // Public contact details shown on FPI’s official website. WhatsApp is not assumed.
 const FPI={phone:"+26773486149",wa:"",email:"info@farmerspride-int.org"};
@@ -287,6 +310,67 @@ function openGuide(){closeS();$("#guideS").classList.add("on");if(!$("#chat").ch
 
 function tab(i){$$(".lp").forEach((e,j)=>e.classList.toggle("on",i==j));$$("#lt .chip").forEach((e,j)=>e.classList.toggle("on",i==j))}
 
+
+/* FPI Weather Centre: OpenStreetMap + Open-Meteo; no Google map or API key. */
+const FPI_WEATHER_PLACES=[
+ {name:"Gaborone",lat:-24.6282,lon:25.9231},
+ {name:"Francistown",lat:-21.1702,lon:27.5120},
+ {name:"Maun",lat:-19.9833,lon:23.4167},
+ {name:"Kasane",lat:-17.8000,lon:25.1500},
+ {name:"Palapye",lat:-22.5460,lon:27.1250},
+ {name:"Serowe",lat:-22.3875,lon:26.7108},
+ {name:"Kanye",lat:-24.9667,lon:25.3327},
+ {name:"Molepolole",lat:-24.4066,lon:25.4951}
+];
+let fpiWeatherMap=null,fpiWeatherRows=[],fpiWeatherSelected="Gaborone";
+const fpiWeatherCode=c=>({0:"Clear",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Depositing fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Light snow",80:"Rain showers",81:"Showers",82:"Heavy showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Severe thunderstorm"}[c]||"Variable conditions");
+async function loadFpiWeather(){
+ const status=document.getElementById("weatherStatus"),refresh=document.getElementById("weatherRefresh");
+ if(!status)return;
+ if(refresh)refresh.disabled=true;
+ status.textContent="Retrieving live weather for Botswana…";
+ try{
+  const rows=await Promise.all(FPI_WEATHER_PLACES.map(async p=>{
+   const u="https://api.open-meteo.com/v1/forecast?latitude="+p.lat+"&longitude="+p.lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&forecast_days=7&timezone=Africa%2FGaborone";
+   const res=await fetch(u);if(!res.ok)throw new Error("Weather service returned "+res.status);
+   const d=await res.json();return {...p,data:d};
+  }));
+  fpiWeatherRows=rows;
+  status.textContent="Live forecast data loaded for "+rows.length+" Botswana locations.";
+  const stamp=new Date();document.getElementById("weatherUpdated").textContent="Updated "+stamp.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+" · "+stamp.toLocaleDateString("en-GB");
+  renderFpiWeather();if(fpiWeatherMap)setTimeout(()=>fpiWeatherMap.invalidateSize(),100);
+ }catch(e){
+  console.error("FPI weather load failed",e);
+  status.textContent="Weather data could not be reached right now. Check your connection and tap Refresh. No readings are being fabricated.";
+ }finally{if(refresh)refresh.disabled=false;}
+}
+function renderFpiWeather(){
+ const host=document.getElementById("weatherPlaces");if(!host||!fpiWeatherRows.length)return;
+ host.innerHTML=fpiWeatherRows.map(x=>{const c=x.data.current;return '<button class="weather-place '+(x.name===fpiWeatherSelected?'active':'')+'" onclick="selectFpiWeather(\''+x.name+'\')"><b>'+x.name+'</b><span class="weather-temp">'+Math.round(c.temperature_2m)+'°C</span><span class="m">'+fpiWeatherCode(c.weather_code)+' · Rain '+c.precipitation+' mm</span></button>'}).join("");
+ if(!fpiWeatherMap&&window.L){
+  fpiWeatherMap=L.map("fpiWeatherMap",{scrollWheelZoom:false}).setView([-22.3,24.8],5.7);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(fpiWeatherMap);
+ }
+ if(fpiWeatherMap){
+  fpiWeatherMap.eachLayer(l=>{if(l instanceof L.Marker)fpiWeatherMap.removeLayer(l)});
+  fpiWeatherRows.forEach(x=>{const c=x.data.current;const icon=L.divIcon({className:"",html:'<div class="weather-marker">'+Math.round(c.temperature_2m)+'° · '+x.name+'</div>',iconSize:null});L.marker([x.lat,x.lon],{icon}).addTo(fpiWeatherMap).bindPopup('<b>'+x.name+'</b><br>'+Math.round(c.temperature_2m)+'°C · '+fpiWeatherCode(c.weather_code)+'<br>Rain: '+c.precipitation+' mm<br>Wind: '+c.wind_speed_10m+' km/h').on("click",()=>selectFpiWeather(x.name));});
+ }
+ showFpiForecast();
+}
+function selectFpiWeather(name){fpiWeatherSelected=name;renderFpiWeather();if(fpiWeatherMap){const p=fpiWeatherRows.find(x=>x.name===name);if(p)fpiWeatherMap.setView([p.lat,p.lon],7)}}
+function showFpiForecast(){
+ const x=fpiWeatherRows.find(p=>p.name===fpiWeatherSelected)||fpiWeatherRows[0];if(!x)return;
+ const d=x.data.daily,labels=d.time.map(t=>new Date(t+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric"}));
+ document.getElementById("weatherForecast").innerHTML='<h3>'+x.name+'</h3>'+labels.map((day,i)=>'<div class="weather-day"><b>'+day+'</b><span>'+fpiWeatherCode(d.weather_code[i])+'</span><span>'+Math.round(d.temperature_2m_min[i])+'° / '+Math.round(d.temperature_2m_max[i])+'°</span><span>Rain '+(d.precipitation_sum[i]||0)+' mm</span></div>').join("");
+ const c=x.data.current,advice=[];
+ if(c.precipitation>0||c.rain>0)advice.push("Rain is being recorded now; check field drainage and postpone chemical spraying until conditions are suitable.");
+ if(c.temperature_2m>=34)advice.push("Hot conditions: check young seedlings and livestock water, and plan field work for cooler hours.");
+ if(c.wind_speed_10m>=25)advice.push("Wind is elevated: protect young plants and avoid drift-prone spraying.");
+ if(c.relative_humidity_2m>=80)advice.push("High humidity can favour some leaf diseases; monitor crops and avoid prolonged leaf wetness.");
+ if(!advice.length)advice.push("No major weather trigger detected in this simple rule set. Continue checking soil moisture and local field conditions.");
+ document.getElementById("weatherAdvice").innerHTML=advice.map(a=>'<p>• '+a+'</p>').join("");
+}
+
 const BATCH={"FPI-DEMO-001":["Moringa Leaf Powder 100 g","Sample growing cluster, Botswana","Shade-dried, then milled"]};
 function trace(){const c=$("#bc").value.trim().toUpperCase(),b=BATCH[c];$("#tr").innerHTML=b?`<div class="card"><b>${b[0]}</b><p class="m" style="margin:4px 0 0">Origin: ${b[1]}<br>Processing: ${b[2]}<br>Sample record only. Real batch records appear here once FPI connects them.</p></div>`:`<p class="m">No record for “${esc(c)}”. Check the code on your pack.</p>`}
 function sent(f,o){
@@ -329,7 +413,7 @@ function sent(f,o){
  };
 }
 const V=["home","shop","learn","weather","workshops","help","business","farmers","privacy","platform-info"],NAV={business:"shop",farmers:"home"};
-function route(){const h=location.hash.slice(1),v=V.includes(h)?h:"home";$$(".view").forEach(e=>e.classList.toggle("on",e.id==v));$$("nav a").forEach(a=>{const on=a.getAttribute("href")=="#"+(NAV[v]||v);a.classList.toggle("on",on);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});scrollTo(0,0)}
+function route(){const h=location.hash.slice(1),v=V.includes(h)?h:"home";$$(".view").forEach(e=>e.classList.toggle("on",e.id==v));$$("nav a").forEach(a=>{const on=a.getAttribute("href")=="#"+(NAV[v]||v);a.classList.toggle("on",on);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});scrollTo(0,0);if(v==="weather"){if(fpiWeatherRows.length)renderFpiWeather();else loadFpiWeather();setTimeout(()=>{if(fpiWeatherMap)fpiWeatherMap.invalidateSize()},150)}}
 
 $("#call").href="tel:"+FPI.phone.replace(/[^+\d]/g,"");$("#wa").href="https://wa.me/"+FPI.wa;$("#mail").href="mailto:"+FPI.email;const live=true;$("#wa").hidden=!FPI.wa;$("#call").hidden=$("#mail").hidden=!live;$("#num").textContent=live?"Helpline: "+FPI.phone:"Official FPI contact number and email are displayed above.";
 
