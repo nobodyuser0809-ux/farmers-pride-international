@@ -260,7 +260,7 @@ $("enquiriesTab").addEventListener("click",()=>{section="enquiries";$("enquiries
 $("search").addEventListener("input",render);$("filter").addEventListener("change",render);$("refresh").addEventListener("click",loadAll);$("export").addEventListener("click",csv);
 
 async function studioLoad(table,target){
- const {data,error}=await client.from(table).select("*").order(table==="fpi_events"?"starts_at":"created_at",{ascending:false}).limit(100);
+ const orderColumn=table==="fpi_events"?"starts_at":table==="fpi_announcements"?"published_at":"created_at"; const {data,error}=await client.from(table).select("*").order(orderColumn,{ascending:false}).limit(100);
  if(error){$(target).textContent="Could not load: "+error.message;return [];}
  return data||[];
 }
