@@ -1,0 +1,17 @@
+"use strict";
+const fs = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+const html = fs.readFileSync("admin.html", "utf8");
+const match = html.match(/const cell=v=>\\{([\\s\\S]*?)\\};\\s*const content=/);
+assert.ok(match, "CSV cell encoder must exist");
+const cell = vm.runInNewContext("(v => {" + match[1] + "})");
+assert.equal(cell("=1+1"), "\"'=1+1\"", "formula prefix must be neutralised");
+assert.equal(cell("  =1+1"), "\"'  =1+1\"", "leading whitespace before formula must be neutralised");
+assert.equal(cell("\t@SUM(A1:A2)"), "\"'\\t@SUM(A1:A2)\"", "leading control characters before formula must be neutralised");
+assert.equal(cell(-12.5), "\"-12.5\"", "negative numeric values must remain numeric");
+assert.equal(cell("Farmer's Pride"), "\"Farmer's Pride\"", "ordinary text must remain unchanged");
+assert.equal(cell('He said "yes"'), "\"He said \"\"yes\"\"\"", "CSV quotes must be escaped");
+assert.match(html, /setTimeout\\(\\(\\)=>URL\\.revokeObjectURL\\(url\\),1000\\)/, "download URL should be revoked after browser starts download");
+assert.match(html, /document\\.body\\.appendChild\\(a\\)/, "download anchor should be attached for mobile browser compatibility");
+console.log("PASS FPI admin CSV regression checks (8 assertions)");
