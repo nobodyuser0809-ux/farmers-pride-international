@@ -332,7 +332,20 @@ const FPI_WEATHER_PLACES=[
  {name:"Maun",lat:-19.9833,lon:23.4167},
  {name:"Kasane",lat:-17.8000,lon:25.1500},
  {name:"Palapye",lat:-22.5460,lon:27.1250},
- {name:"Serowe",lat:-22.3875,lon:26.7108}
+ {name:"Serowe",lat:-22.3875,lon:26.7108},
+ /* Neighbouring-country weather points */
+ {name:"Johannesburg, South Africa",lat:-26.2041,lon:28.0473},
+ {name:"Pretoria, South Africa",lat:-25.7479,lon:28.2293},
+ {name:"Polokwane, South Africa",lat:-23.9045,lon:29.4689},
+ {name:"Upington, South Africa",lat:-28.4478,lon:21.2561},
+ {name:"Windhoek, Namibia",lat:-22.5609,lon:17.0658},
+ {name:"Gobabis, Namibia",lat:-22.4500,lon:18.9667},
+ {name:"Rundu, Namibia",lat:-17.9167,lon:19.7667},
+ {name:"Harare, Zimbabwe",lat:-17.8252,lon:31.0335},
+ {name:"Bulawayo, Zimbabwe",lat:-20.1325,lon:28.6265},
+ {name:"Gweru, Zimbabwe",lat:-19.4500,lon:29.8167},
+ {name:"Lusaka, Zambia",lat:-15.3875,lon:28.3228},
+ {name:"Livingstone, Zambia",lat:-17.8419,lon:25.8544}
 ];
 let fpiWeatherMap=null,fpiWeatherRows=[],fpiWeatherSelected="Gaborone";
 const fpiWeatherCode=c=>({0:"Clear",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Depositing fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Light snow",80:"Rain showers",81:"Showers",82:"Heavy showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Severe thunderstorm"}[c]||"Variable conditions");
@@ -340,7 +353,7 @@ async function loadFpiWeather(){
  const status=document.getElementById("weatherStatus"),refresh=document.getElementById("weatherRefresh");
  if(!status)return;
  if(refresh)refresh.disabled=true;
- status.textContent="Retrieving live weather for Botswana…";
+ status.textContent="Retrieving live weather across Botswana and neighbouring countries…";
  try{
   const rows=await Promise.all(FPI_WEATHER_PLACES.map(async p=>{
    const u="https://api.open-meteo.com/v1/forecast?latitude="+p.lat+"&longitude="+p.lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&forecast_days=7&timezone=Africa%2FGaborone";
@@ -348,7 +361,7 @@ async function loadFpiWeather(){
    const d=await res.json();return {...p,data:d};
   }));
   fpiWeatherRows=rows;
-  status.textContent="Live forecast data loaded for "+rows.length+" Botswana locations.";
+  status.textContent="Live forecast data loaded for "+rows.length+" locations across Botswana and neighbouring countries.";
   const stamp=new Date();document.getElementById("weatherUpdated").textContent="Updated "+stamp.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+" · "+stamp.toLocaleDateString("en-GB");
   renderFpiWeather();if(fpiWeatherMap)setTimeout(()=>fpiWeatherMap.invalidateSize(),100);
  }catch(e){
@@ -360,7 +373,7 @@ function renderFpiWeather(){
  const host=document.getElementById("weatherPlaces");if(!host||!fpiWeatherRows.length)return;
  host.innerHTML=fpiWeatherRows.map(x=>{const c=x.data.current;return '<button class="weather-place '+(x.name===fpiWeatherSelected?'active':'')+'" onclick="selectFpiWeather(\''+x.name+'\')"><b>'+x.name+'</b><span class="weather-temp">'+Math.round(c.temperature_2m)+'°C</span><span class="m">'+fpiWeatherCode(c.weather_code)+' · Rain '+c.precipitation+' mm</span></button>'}).join("");
  if(!fpiWeatherMap&&window.L){
-  fpiWeatherMap=L.map("fpiWeatherMap",{scrollWheelZoom:false}).setView([-22.3,24.8],5.7);
+  fpiWeatherMap=L.map("fpiWeatherMap",{scrollWheelZoom:false}).setView([-21.8,25.2],4.2);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(fpiWeatherMap);
  }
  if(fpiWeatherMap){
