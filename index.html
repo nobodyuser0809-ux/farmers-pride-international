@@ -556,8 +556,7 @@ function selectFpiWeather(name){
  const area=document.getElementById("weatherAreaNote");if(area)area.textContent="Showing weather only for "+name+".";
  const status=document.getElementById("weatherStatus");if(status)status.textContent="Switching to "+name+"…";
  if(fpiWeatherMap)fpiWeatherMap.setView([place.lat,place.lon],9);
- initFpiWeatherLocationPicker();
-loadFpiWeather();
+ loadFpiWeather();
 }
 function showFpiForecast(){
  const x=fpiWeatherRows.find(p=>p.name===fpiWeatherSelected)||fpiWeatherRows[0];if(!x)return;
@@ -614,7 +613,7 @@ function sent(f,o){
  };
 }
 const V=["home","shop","learn","weather","workshops","help","business","farmers","privacy","platform-info"],NAV={business:"shop",farmers:"home"};
-function route(){const h=location.hash.slice(1),v=V.includes(h)?h:"home";$$(".view").forEach(e=>e.classList.toggle("on",e.id==v));$$("nav a").forEach(a=>{const on=a.getAttribute("href")=="#"+(NAV[v]||v);a.classList.toggle("on",on);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});scrollTo(0,0);if(v==="weather"){if(fpiWeatherRows.length)renderFpiWeather();else loadFpiWeather();setTimeout(()=>{if(fpiWeatherMap)fpiWeatherMap.invalidateSize()},150)}}
+function route(){const h=location.hash.slice(1),v=V.includes(h)?h:"home";$$(".view").forEach(e=>e.classList.toggle("on",e.id==v));$$("nav a").forEach(a=>{const on=a.getAttribute("href")=="#"+(NAV[v]||v);a.classList.toggle("on",on);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});scrollTo(0,0);if(v==="weather"){initFpiWeatherLocationPicker();if(fpiWeatherRows.length)renderFpiWeather();else loadFpiWeather();setTimeout(()=>{if(fpiWeatherMap)fpiWeatherMap.invalidateSize()},150)}}
 
 $("#call").href="tel:"+FPI.phone.replace(/[^+\d]/g,"");$("#wa").href="https://wa.me/"+FPI.wa;$("#mail").href="mailto:"+FPI.email;const live=true;$("#wa").hidden=!FPI.wa;$("#call").hidden=$("#mail").hidden=!live;$("#num").textContent=live?"Helpline: "+FPI.phone:"Official FPI contact number and email are displayed above.";
 
