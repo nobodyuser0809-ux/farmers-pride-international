@@ -323,7 +323,7 @@ let h="SMTWTFS".split("").map(d=>`<span class="h">${d}</span>`).join("");
 for(let i=0;i<cur.getDay();i++)h+="<span></span>";
 for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=ym+"-"+String(d).padStart(2,"0");h+=`<span class="${ws.some(w=>w.d==k)?"w":""}">${d}</span>`}
 $("#cal").innerHTML=h;
-$("#wl").innerHTML=ws.length?ws.map(w=>`<div class="card row"><div class="row" style="flex-wrap:nowrap"><div class="date">${new Date(w.d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</div><div><h3 style="margin:0">${w.n}</h3><p class="m" style="margin:0">${w.t}, ${w.v}</p></div></div><div class="row"><b>${fmt(w.p)}</b><button class="btn" onclick="add('${w.id}')">Book seat</button></div></div>`).join(""):`<p class="m">No workshops this month. Use the arrows to see other months.</p>`}
+$("#wl").innerHTML=ws.length?ws.map(w=>`<div class="card row"><div class="row" style="flex-wrap:nowrap"><div class="date">${new Date(w.d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</div><div><h3 style="margin:0">${w.n}</h3><p class="m" style="margin:0">${w.t}, ${w.v}</p></div></div><div class="row"><b>${w.managed?"FPI event":fmt(w.p)}</b><button class="btn" ${w.managed?"disabled":""} onclick="add('${w.id}')">${w.managed?"FPI event":"Book seat"}</button></div></div>`).join(""):`<p class="m">No workshops this month. Use the arrows to see other months.</p>`}
 
 
 let fpiClient=null,fpiUser=null,fpiPaymentMethods=[];
