@@ -8,6 +8,7 @@ const admin = read("admin.html");
 const config = read("config.js");
 const manifest = JSON.parse(read("manifest.webmanifest"));
 const sw = read("sw.js");
+const privacy = read("privacy.html");
 const pkg = JSON.parse(read("package.json"));
 const schema = read("supabase-schema.sql");
 const stage2 = read("supabase-stage2.sql");
@@ -121,7 +122,7 @@ check("96 admin page includes accessible live status region",()=>has(admin,/role
 check("97 no obvious private service-role key appears in main page",()=>lacks(index,/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/));
 check("98 no obvious private service-role key appears in admin page",()=>lacks(admin,/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/));
 check("99 public config is loaded by admin page",()=>has(admin,/<script src="config\.js"><\/script>/i));
-check("100 all required source files exist",()=>["index.html","admin.html","config.js","manifest.webmanifest","fpi-logo.png","sw.js","capacitor.config.json","package.json","scripts/build-web.js","supabase-schema.sql","supabase-stage2.sql","supabase-stage3.sql","supabase-stage4.sql"].forEach(p=>assert.ok(fs.existsSync(p),p)));
+check("100 all required source files exist",()=>["index.html","admin.html","privacy.html","config.js","manifest.webmanifest","fpi-logo.png","sw.js","capacitor.config.json","package.json","scripts/build-web.js","supabase-schema.sql","supabase-stage2.sql","supabase-stage3.sql","supabase-stage4.sql"].forEach(p=>assert.ok(fs.existsSync(p),p)));
 check("101 admin portal offers secure password reset",()=>has(admin,/resetPasswordForEmail/)&&has(admin,/id="forgotPassword"/));
 check("102 admin portal handles password recovery sessions",()=>has(admin,/PASSWORD_RECOVERY/)&&has(admin,/updateUser\(\{password\}\)/));
 check("103 signed-in administrators can change their password",()=>has(admin,/id="changePasswordForm"/)&&has(admin,/Password updated successfully/));
@@ -130,5 +131,7 @@ check("105 document head has no escaped newline text between link elements",()=>
 check("106 Stage 8 reconciliation migration is included",()=>assert.ok(stage8.includes("create table if not exists public.fpi_events")&&stage8.includes("create table if not exists public.fpi_products")));
 check("107 Stage 8 admin write policies are role-restricted",()=>assert.ok(stage8.includes("create policy \"admins insert products\"")&&stage8.includes("with check(public.fpi_has_role('admin'))")&&stage8.includes("create policy \"admins update events\"")));
 check("108 Stage 8 storage bucket restricts uploads to admins",()=>assert.ok(stage8.includes("create policy \"admins upload FPI product photos\"")&&stage8.includes("bucket_id='fpi-products' and public.fpi_has_role('admin')")));
+check("109 standalone privacy policy has a public title and contact",()=>has(privacy,/<title>Privacy Policy/i)&&has(privacy,/lebanggagoope@gmail\\.com/i));
+check("110 web build and service worker include the privacy policy",()=>has(read("scripts/build-web.js"),/"privacy\\.html"/)&&has(sw,/"privacy\\.html"/));
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
