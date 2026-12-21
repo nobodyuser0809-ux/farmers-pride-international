@@ -205,7 +205,7 @@ input,select,textarea{border-radius:12px}
 <h2>FPI Weather Centre</h2>
 <p class="m">A farmer-focused weather service for Botswana. Explore local conditions, rainfall outlooks and practical field guidance.</p>
 <div class="weather-summary card"><div class="row"><div><h3 style="margin:0">Botswana farming weather</h3><p class="m" id="weatherUpdated">Live data loads when you open this page.</p></div><button class="btn alt" id="weatherRefresh" onclick="loadFpiWeather()">↻ Refresh</button></div><div id="weatherStatus" class="status-note" style="margin-top:10px">Connecting to the weather service…</div></div>
-<div class="card"><div class="row"><h3 style="margin:0">Weather map</h3><span class="m">OpenStreetMap · FPI layout</span></div><div id="fpiWeatherMap" role="application" aria-label="Interactive map of weather conditions across Botswana"></div><p class="m" style="margin-top:8px">Tap a location marker to view its current conditions. Map data © OpenStreetMap contributors.</p></div>
+<div class="card"><div class="row"><h3 style="margin:0">Live rain radar</h3><span class="m">RainViewer radar tiles</span></div><div class="row" style="margin:8px 0"><button class="btn" id="radarToggle" onclick="toggleFpiRadar()">▶ Show rain radar</button><span class="m" id="radarStatus">Radar is off to save mobile data.</span></div><div id="fpiWeatherMap" role="application" aria-label="Interactive weather and live precipitation radar map across Botswana"></div><p class="m" style="margin-top:8px">When enabled, the coloured overlay shows the latest available precipitation radar frame; it is not a forecast. Tap a location marker for current conditions. Base map © OpenStreetMap · Radar © RainViewer.</p></div>
 <div class="card"><div class="row"><h3 style="margin:0">Live weather simulation</h3><span class="m">Forecast visualisation</span></div><div id="weatherScene" class="weather-sim cloudy" aria-live="polite"><div class="sim-sun"></div><div class="sim-cloud">☁️</div><div class="sim-cloud two">☁️</div><div class="sim-rain">╱ ╱ ╱ ╱</div><div class="sim-lightning">⚡</div><div class="sim-ground"></div><div class="sim-top"><div><div id="simTemp" class="sim-temp">--°</div><div id="simDesc" class="sim-desc">Waiting for forecast…</div><div id="simWind" class="m">Wind -- km/h</div></div><div id="simPlace" style="font-weight:800">Gaborone</div></div><div id="simCaption" class="sim-caption">Weather scene follows the selected forecast hour</div></div><div class="weather-hour-controls"><button class="btn alt" id="weatherPlay" onclick="toggleWeatherPlayback()">▶ Play</button><span id="weatherHourLabel" class="weather-hour-label">Now</span><input id="weatherHour" type="range" min="0" max="23" value="0" step="1" oninput="scrubFpiWeather(this.value)" aria-label="Choose forecast hour"><span id="weatherRainChance" class="m">Rain --%</span></div><p class="weather-sim-legend">Animated illustration based on the selected location’s hourly forecast. It is not a radar image or a separate prediction model.</p></div>
 <div class="card"><h3>Weather across farming areas</h3><div id="weatherPlaces" class="weather-places"><p class="m">Loading regional readings…</p></div></div>
 <div class="card"><h3>7-day outlook</h3><p class="m">Select a location above to see its daily forecast.</p><div id="weatherForecast"><p class="m">Forecast will appear after weather data loads.</p></div></div>
@@ -377,6 +377,7 @@ const FPI_WEATHER_PLACES=[
  {name:"Livingstone, Zambia",lat:-17.8419,lon:25.8544}
 ];
 let fpiWeatherMap=null,fpiWeatherRows=[],fpiWeatherSelected="Gaborone";
+let fpiRadarLayer=null,fpiRadarEnabled=false,fpiRadarFrames=null;
 let fpiWeatherHour=0,fpiWeatherTimer=null;
 function fpiWeatherType(code){if([95,96,99].includes(code))return "stormy";if([51,53,55,61,63,65,80,81,82].includes(code))return "rainy";if([1,2,3,45,48].includes(code))return "cloudy";return "sunny"}
 function fpiWeatherHourIndex(data){const now=new Date(),times=data.hourly.time;let best=0,delta=Infinity;times.forEach((t,i)=>{const d=Math.abs(new Date(t).getTime()-now.getTime());if(d<delta){delta=d;best=i}});return best}
@@ -419,6 +420,35 @@ async function loadFpiWeather(){
   console.error("FPI weather load failed",e);
   status.textContent="Weather data could not be reached right now. Check your connection and tap Refresh. No readings are being fabricated.";
  }finally{if(refresh)refresh.disabled=false;}
+}
+async function loadFpiRadar(){
+ const status=document.getElementById("radarStatus");
+ if(status)status.textContent="Loading latest radar frame…";
+ try{
+  const response=await fetch("https://api.rainviewer.com/public/weather-maps.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("Radar service returned "+response.status);
+  const data=await response.json(),frames=[...(data.radar?.past||[]),...(data.radar?.nowcast||[])];
+  if(!frames.length)throw new Error("No radar frames are currently published");
+  const frame=(data.radar?.past||[]).slice(-1)[0]||frames[0];
+  const host=data.host||"https://tilecache.rainviewer.com";
+  if(fpiRadarLayer&&fpiWeatherMap)fpiWeatherMap.removeLayer(fpiRadarLayer);
+  fpiRadarLayer=L.tileLayer(host+frame.path+"/256/{z}/{x}/{y}/2/1_1.png",{opacity:.68, maxNativeZoom:7,maxZoom:12,attribution:"Radar © RainViewer"});
+  fpiRadarFrames=frames;
+  if(fpiRadarEnabled&&fpiWeatherMap)fpiRadarLayer.addTo(fpiWeatherMap);
+  const age=Math.max(0,Math.round(Date.now()/1000-frame.time));
+  if(status)status.textContent="Latest frame: "+(age<3600?Math.round(age/60)+" min ago":Math.round(age/3600)+" hr ago")+". Radar updates depend on provider availability.";
+ }catch(error){
+  console.warn("FPI radar unavailable",error);
+  if(status)status.textContent="Radar temporarily unavailable. Live Open-Meteo conditions and forecast remain available.";
+ }
+}
+function toggleFpiRadar(){
+ fpiRadarEnabled=!fpiRadarEnabled;
+ const btn=document.getElementById("radarToggle");
+ if(btn)btn.textContent=fpiRadarEnabled?"■ Hide rain radar":"▶ Show rain radar";
+ if(!fpiWeatherMap)return;
+ if(fpiRadarEnabled){if(fpiRadarLayer)fpiRadarLayer.addTo(fpiWeatherMap);else loadFpiRadar();}
+ else if(fpiRadarLayer)fpiWeatherMap.removeLayer(fpiRadarLayer);
 }
 function renderFpiWeather(){
  const host=document.getElementById("weatherPlaces");if(!host||!fpiWeatherRows.length)return;
