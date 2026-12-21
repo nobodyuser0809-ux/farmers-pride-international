@@ -9,6 +9,7 @@ const files = [
   "config.js",
   "manifest.webmanifest",
   "icon.svg",
+  "fpi-logo.png",
   "sw.js"
 ];
 
