@@ -213,7 +213,7 @@ input,select,textarea{border-radius:12px}
 <div class="card"><h3>Farming guidance</h3><div id="weatherAdvice"><p class="m">Advice will be based on the latest available conditions.</p></div><p class="m">Forecasts are guidance, not guarantees. Check local conditions and agricultural extension advice before major field decisions.</p></div>
 <div class="m">Weather data: Open-Meteo forecast service. Readings are retrieved live when this page is opened; coverage and forecast accuracy vary by location.</div>
 </section>
-<section class="view" id="workshops"><h2>Workshops</h2><p class="status-note">Events and workshops shown here are published by the FPI team. Contact FPI if you need further details before attending.</p><p class="m">Paid, hands-on training from the FPI team. Book a seat and pay at checkout.</p>
+<section class="view" id="workshops"><h2>Workshops</h2><p class="status-note">Events and workshops shown here are published by the FPI team. Contact FPI if you need further details before attending.</p><p class="m">View current published workshops and events. Contact FPI to register; the team will confirm fees and payment instructions.</p>
 <div class="row"><button class="q" onclick="mon(-1)" aria-label="Previous month">‹</button><h3 id="mt" style="margin:0"></h3><button class="q" onclick="mon(1)" aria-label="Next month">›</button></div>
 <div class="cal" id="cal"></div><div id="wl"></div></section>
 
@@ -247,7 +247,7 @@ input,select,textarea{border-radius:12px}
 <div id="items"></div>
 <div id="opts"><p class="m">Recurring orders are not available yet.</p>
 <label class="m" for="ship">Delivery</label><select id="ship" onchange="tot()" disabled></select></div>
-<h3>Your details</h3><input id="nm" placeholder="Full name"><input id="ph" type="tel" placeholder="Phone (used for mobile money and confirmation)"><input id="em" type="email" placeholder="Email (optional)"><label class="m"><input id="orderConsent" type="checkbox" style="width:auto"> I agree that FPI may use my contact details to process this order request.</label><label class="m"><input id="orderConsent" type="checkbox" style="width:auto"> I agree that FPI may use my contact details to process this order request.</label>
+<h3>Your details</h3><input id="nm" placeholder="Full name"><input id="ph" type="tel" placeholder="Phone (used for mobile money and confirmation)"><input id="em" type="email" placeholder="Email (optional)"><label class="m"><input id="orderConsent" type="checkbox" style="width:auto" required> I agree that FPI may use my contact details to process this order request.</label>
 <h3>Choose a payment method</h3><p class="m">Payment instructions are managed by FPI administrators. Transfers are confirmed by the FPI team; the app does not automatically verify mobile money, bank or crypto payments.</p><div id="paymentChoices"><p class="m">Loading payment methods…</p></div><div id="paymentInstructions" class="status-note" hidden></div>
 <div id="tt"></div><p class="status-note">Your order request is sent to FPI for confirmation. This app does not collect or automatically verify payments. Wait for FPI to confirm availability, delivery and payment instructions before sending funds.</p>
 <button class="btn" style="width:100%" onclick="place()">Place order</button><p class="m" id="err" role="alert" style="margin-top:8px"></p></div>
@@ -273,7 +273,7 @@ const KB=[
 [/grow|plant|life ?cycle|seed|harvest|frost/,"Seeds sprout in 1–2 weeks, seedlings go to the field at 30–45 cm, trees flower after 6–8 months, and leaves can be cut every 5–6 weeks. Protect young trees from winter frost. See Learn for the full cycle."],
 [/disease|pest|rot|termite|mildew|spot|caterpillar|aphid/,"Common problems are damping-off, root rot in wet soil, leaf spot, termites and caterpillars. Good drainage and spacing prevent most of them. See Learn for fixes."],
 [/workshop|train|course|calendar|book/,"Published FPI events and workshop dates appear in the calendar. Contact FPI to confirm fees, registration and any additional details."],
-[/pay|orange|zaka|smega|card|paypal|visa|bank/,"No payment method is connected yet. FPI will confirm supported payment options when live checkout is launched."],
+[/pay|orange|zaka|smega|card|paypal|visa|bank/,"Payment options appear here when FPI enables them. Transfers are manually verified; wait for FPI confirmation before sending funds."],
 [/deliver|ship|courier|pick ?up|post|sprint/,"Delivery fees, courier partners and collection arrangements are confirmed by FPI when an order request is reviewed."],
 [/bulk|wholesale|pharmac|spa|export|quote|sample/,"For wholesale, partnership or export enquiries, contact FPI directly. Prices, product specifications and supply terms must be confirmed by FPI."],
 [/call|phone|help|contact|whatsapp|email|human/,"Open Help to call or email the official FPI contact details shown there."]];
