@@ -40,3 +40,21 @@ Role changes must be made by an authorised project owner in Supabase SQL Editor.
 - “No FPI staff permission”: the signed-in Auth user has no matching row in `public.user_roles`; add the role using the SQL above.
 - Records fail to load or update: confirm all FPI migrations are applied and the signed-in account has the intended role.
 - Password reset email does not arrive: check spam, Supabase Auth email settings, and the redirect URL allowlist.
+
+## Password recovery email template
+
+In Supabase Dashboard → Authentication → Email Templates → Reset Password, use a link that sends the one-time token hash to the admin page:
+
+```html
+<a href="{{ .SiteURL }}/admin.html?token_hash={{ .TokenHash }}&type=recovery">
+  Reset your FPI administrator password
+</a>
+```
+
+Then, in Authentication → URL Configuration:
+
+1. Set **Site URL** to the exact deployed FPI website origin.
+2. Add the exact deployed admin page URL (for example, `https://your-real-domain.example/admin.html`) to **Redirect URLs**. Replace the example with the real address; do not add a wildcard.
+3. Save the settings and send a fresh reset email to test. Old links may have expired or point to the previous template.
+
+The admin page accepts both this token-hash link and Supabase's standard recovery callback. After verification, it shows the new-password form and updates the signed-in administrator's password. The Supabase dashboard settings and a real email round-trip must still be completed and tested before calling recovery production-verified.
