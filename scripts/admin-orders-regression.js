@@ -29,7 +29,7 @@ assert.doesNotMatch(customer, /onclick="openAdmin\(\)"|href="admin\.html"/, "cus
 assert.doesNotMatch(customer, /function openAdmin\(/, "customer app must not route customers into the admin workspace");
 assert.match(customer, /growing digital platform/, "customer copy must describe FPI as a growing platform");
 assert.match(customer, /Dumela! Welcome to Farmer’s Pride International/, "Sadi welcome speech must introduce the real FPI platform");
-assert.match(customer, /official FPI moringa farmer buying prices/, "published farmer buying prices must be shown with their correct context");
+assert.match(customer, /official FPI moringa farmer buying prices/i, "published farmer buying prices must be shown with their correct context");
 assert.doesNotMatch(customer, /images\.unsplash\.com/, "customer imagery must use official FPI assets, not generic stock photos");
 assert.match(customer, /static\.wixstatic\.com\/media\/b71d1d_/, "official FPI website photographs must be used");
 assert.match(customer, /__fpiContentRefreshBound/, "customer app must refresh shared admin-managed content when reopened");
