@@ -14,8 +14,9 @@
 <main>
 <section id="login" class="panel" style="max-width:440px;margin:35px auto">
 <h1>Team sign in</h1><p class="muted">Authorised FPI administrators and staff only.</p>
-<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required style="width:100%"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required style="width:100%"><p><button type="submit">Sign in securely</button></p></form><p id="loginMsg" role="status" class="error"></p>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required style="width:100%"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required style="width:100%"><p class="row"><button type="submit">Sign in securely</button><button type="button" id="forgotPassword" class="secondary">Forgot password?</button></p></form><p id="loginMsg" role="status" class="error"></p>
 </section>
+<section id="recovery" class="panel hidden" style="max-width:440px;margin:35px auto"><h1>Set a new password</h1><p class="muted">Use the secure link sent to your administrator email, then choose a new password.</p><form id="recoveryForm"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="10" autocomplete="new-password" required style="width:100%"><p><button type="submit">Save new password</button></p></form><p id="recoveryMsg" role="status" class="error"></p></section>
 <section id="dashboard" class="hidden">
 <div class="row" style="justify-content:space-between"><div><h1>Operations dashboard</h1><p class="muted" id="identity"></p></div><span class="notice" id="role"></span></div>
 <div class="row"><div class="panel" style="flex:1"><div class="muted">Farmer registrations</div><div class="stat" id="farmerCount">—</div></div><div class="panel" style="flex:1"><div class="muted">Customer enquiries</div><div class="stat" id="enquiryCount">—</div></div><div class="panel" style="flex:1"><div class="muted">New items</div><div class="stat" id="newCount">—</div></div></div>
@@ -24,7 +25,7 @@
 <div class="row" style="margin-top:14px"><input id="search" placeholder="Search name, phone, email or district" aria-label="Search records"><select id="filter" aria-label="Filter status"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select><button id="refresh" class="secondary">Refresh</button><button id="export" class="secondary">Export CSV</button></div>
 <p id="tableMsg" class="muted" role="status">Loading records…</p><div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
 </div>
-<div class="panel"><h2>Account security</h2><p class="muted">Your permissions are enforced by Supabase database policies. Never share your password or place a service-role key in this app.</p></div>
+<div class="panel"><h2>Account security</h2><p class="muted">Your permissions are enforced by Supabase database policies. Never share your password or place a service-role key in this app.</p><form id="changePasswordForm"><label for="changePassword">Change your password</label><input id="changePassword" type="password" minlength="10" autocomplete="new-password" placeholder="New password (at least 10 characters)" required><button type="submit">Update password</button><p id="passwordMsg" role="status" class="muted"></p></form></div>
 </section>
 </main>
 <script>
@@ -44,9 +45,9 @@ async function start(){
   const {data,error}=await client.auth.getSession();
   if(error)throw error;
   if(data?.session)await enter(data.session.user);
-  const {data:listener}=client.auth.onAuthStateChange((_event,session)=>{
+  const {data:listener}=client.auth.onAuthStateChange((event,session)=>{
    // Do not await Supabase calls while its auth lock is held.
-   setTimeout(()=>{if(session)void enter(session.user);else leave();},0);
+   setTimeout(()=>{if(event==="PASSWORD_RECOVERY"&&session){showRecovery();return;}if(session)void enter(session.user);else leave();},0);
   });
   authSubscription=listener?.subscription||null;
  }catch(err){
@@ -85,9 +86,10 @@ async function enter(user){
   await client.auth.signOut();
  }finally{enteringUserId=null;}
 }
+function showRecovery(){ $("login").classList.add("hidden");$("dashboard").classList.add("hidden");$("recovery").classList.remove("hidden");$("logout").classList.add("hidden"); }
 function leave(){
  currentUser=null;currentRole=null;enteringUserId=null;records=[];window.fpiData=null;
- $("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");
+ $("dashboard").classList.add("hidden");$("recovery").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");
 }
 async function loadAll(){
  message("tableMsg","Loading records…");
@@ -146,6 +148,28 @@ function csv(){
  const url=URL.createObjectURL(new Blob(["\uFEFF"+content],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="fpi-"+section+"-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url);
 }
 $("loginForm").addEventListener("submit",async ev=>{ev.preventDefault();if(!client){message("loginMsg","Admin portal is not configured yet. Add the Supabase URL and anon key to config.js.","error");return;}message("loginMsg","Signing in…");const {error}=await client.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)message("loginMsg","Sign-in failed. Check your details or contact the administrator.","error");});
+
+$("forgotPassword").addEventListener("click",async()=>{
+ if(!client){message("loginMsg","Admin portal is not configured.","error");return;}
+ const email=$("email").value.trim();
+ if(!email){message("loginMsg","Enter your administrator email first, then choose Forgot password.","error");$("email").focus();return;}
+ message("loginMsg","Sending password reset email…");
+ try{const {error}=await client.auth.resetPasswordForEmail(email);if(error)throw error;message("loginMsg","If this email belongs to an FPI account, a secure password-reset link has been sent. Check your inbox and spam folder.","success");}
+ catch(err){console.error("FPI password reset request failed",err);message("loginMsg","Could not request a password reset. Check your connection and try again.","error");}
+});
+$("recoveryForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();const password=$("newPassword").value;
+ if(password.length<10){message("recoveryMsg","Use at least 10 characters.","error");return;}
+ try{const {error}=await client.auth.updateUser({password});if(error)throw error;await client.auth.signOut();message("loginMsg","Password updated. Sign in with your new password.","success");$("recovery").classList.add("hidden");$("login").classList.remove("hidden");$("recoveryForm").reset();}
+ catch(err){console.error("FPI password update failed",err);message("recoveryMsg","Password update failed. Reopen the latest reset link and try again.","error");}
+});
+$("changePasswordForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();if(!currentUser)return;const password=$("changePassword").value;
+ if(password.length<10){message("passwordMsg","Use at least 10 characters.","error");return;}
+ try{const {error}=await client.auth.updateUser({password});if(error)throw error;$("changePasswordForm").reset();message("passwordMsg","Password updated successfully.","success");}
+ catch(err){console.error("FPI password change failed",err);message("passwordMsg","Could not update password. Please try again.","error");}
+});
+
 $("logout").addEventListener("click",()=>client.auth.signOut());
 $("farmersTab").addEventListener("click",()=>{section="farmers";$("farmersTab").setAttribute("aria-pressed","true");$("enquiriesTab").setAttribute("aria-pressed","false");$("farmersTab").className="";$("enquiriesTab").className="secondary";render();});
 $("enquiriesTab").addEventListener("click",()=>{section="enquiries";$("enquiriesTab").setAttribute("aria-pressed","true");$("farmersTab").setAttribute("aria-pressed","false");$("enquiriesTab").className="";$("farmersTab").className="secondary";render();});
