@@ -74,7 +74,7 @@ check("50 Supabase config contains no service-role credential assignment",()=>la
 check("51 PWA manifest has app name",()=>assert.match(manifest.name,/Farmer/i));
 check("52 PWA manifest has standalone display mode",()=>assert.equal(manifest.display,"standalone"));
 check("53 PWA manifest has relative start URL",()=>assert.equal(manifest.start_url,"./"));
-check("54 PWA manifest has official FPI logo icon declaration",()=>assert.ok(manifest.icons?.some(x=>x.src==="fpi-logo.png")));
+check("54 PWA manifest uses the official FPI 2027 logo from the FPI website",()=>assert.ok(manifest.icons?.some(x=>x.src.startsWith("https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70"))));
 check("55 service worker defines a versioned cache",()=>has(sw,/const V=["'][^"']+["']/));
 check("56 service worker precaches the app shell",()=>has(sw,/c\.addAll\(SHELL\)/));
 check("57 service worker removes old cache versions",()=>has(sw,/caches\.delete\(x\)/));
