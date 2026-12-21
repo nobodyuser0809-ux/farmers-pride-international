@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#174b2b"><title>FPI Administration</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#183321;background:#f2f6ef;--green:#246b3b;--line:#dce6da;--muted:#627366}
-*{box-sizing:border-box}body{margin:0}header{background:#174b2b;color:white;padding:16px max(16px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}main{max-width:1100px;margin:auto;padding:18px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.hidden{display:none!important}input,select,button{font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px}input,select{max-width:100%;background:white;color:#183321}button{cursor:pointer;background:var(--green);color:white;border:0;font-weight:650}.secondary{background:#e8f1e7;color:#205b32}.danger{background:#a52b2b}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:170px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:#174b2b}.muted{color:var(--muted)}.stat{font-size:24px;font-weight:800}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted)}td{font-size:14px}.status{min-width:120px}.notice{padding:10px;background:#fff5d9;border-radius:8px;color:#5a430d}.error{color:#a52b2b}.success{color:#246b3b}small{color:var(--muted)}label{display:block;font-weight:650;margin:8px 0 4px}
+*{box-sizing:border-box}body{margin:0}header{background:#174b2b;color:white;padding:16px max(16px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}main{max-width:1100px;margin:auto;padding:18px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.hidden{display:none!important}input,select,button{font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px}input,select{max-width:100%;background:white;color:#183321}button{cursor:pointer;background:var(--green);color:white;border:0;font-weight:650}.secondary{background:#e8f1e7;color:#205b32}.danger{background:#a52b2b}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:170px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:#174b2b}.muted{color:var(--muted)}.stat{font-size:24px;font-weight:800}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted)}td{font-size:14px}.status{min-width:120px}.payment-method{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.payment-method label{font-weight:600}.payment-method input[type=checkbox]{width:auto}.notice{padding:10px;background:#fff5d9;border-radius:8px;color:#5a430d}.error{color:#a52b2b}.success{color:#246b3b}small{color:var(--muted)}label{display:block;font-weight:650;margin:8px 0 4px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
 </head>
@@ -20,6 +20,9 @@
 <section id="dashboard" class="hidden">
 <div class="row" style="justify-content:space-between"><div><h1>Operations dashboard</h1><p class="muted" id="identity"></p></div><span class="notice" id="role"></span></div>
 <div class="row"><div class="panel" style="flex:1"><div class="muted">Farmer registrations</div><div class="stat" id="farmerCount">—</div></div><div class="panel" style="flex:1"><div class="muted">Customer enquiries</div><div class="stat" id="enquiryCount">—</div></div><div class="panel" style="flex:1"><div class="muted">New items</div><div class="stat" id="newCount">—</div></div></div>
+<div class="panel" id="paymentsPanel"><h2>Payment methods & instructions</h2><p class="muted">Enable the payment methods customers can use. Add the verified account details below; only administrators can change these settings.</p><form id="paymentSettingsForm">
+<div class="notice">Do not publish details until you have checked every number, account name and wallet address. Cryptocurrency transfers cannot be reversed easily.</div>
+<div id="paymentFields"></div><button type="submit">Save payment settings</button><p id="paymentMsg" class="muted" role="status"></p></form></div>
 <div class="panel">
 <div class="tabs"><button id="farmersTab" aria-pressed="true">Farmers</button><button id="enquiriesTab" class="secondary" aria-pressed="false">Enquiries</button></div>
 <div class="row" style="margin-top:14px"><input id="search" placeholder="Search name, phone, email or district" aria-label="Search records"><select id="filter" aria-label="Filter status"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select><button id="refresh" class="secondary">Refresh</button><button id="export" class="secondary">Export CSV</button></div>
@@ -78,7 +81,7 @@ async function enter(user){
   currentUser=user;
   $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");
   $("identity").textContent=user.email||"Signed in";$("role").textContent=currentRole.toUpperCase()+" ACCESS";
-  await loadAll();
+  await loadAll();await loadPaymentSettings();
  }catch(err){
   console.error("FPI admin access check failed",err);
   currentUser=null;currentRole=null;
@@ -91,6 +94,29 @@ function leave(){
  currentUser=null;currentRole=null;enteringUserId=null;records=[];window.fpiData=null;
  $("dashboard").classList.add("hidden");$("recovery").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");
 }
+
+const PAYMENT_METHODS=["Orange Money","MyZaka","Smega","BTC","Local bank transfer"];
+function paymentFields(methods=[]){
+ $("paymentFields").innerHTML=PAYMENT_METHODS.map((name,i)=>{
+ const m=methods.find(x=>x.name===name)||{};
+ return '<div class="payment-method"><h3>'+safe(name)+'</h3><label><input type="checkbox" id="pmEnabled'+i+'" '+(m.enabled?'checked':'')+'> Available to customers</label><label>Account holder / business name<input id="pmHolder'+i+'" value="'+safe(m.account_name||'')+'" maxlength="160"></label><label>Phone, account number or wallet address<input id="pmNumber'+i+'" value="'+safe(m.account_number||'')+'" maxlength="220"></label><label>Payment instructions<textarea id="pmInstructions'+i+'" maxlength="1200" style="width:100%;min-height:75px">'+safe(m.instructions||'')+'</textarea></label></div>';
+ }).join("");
+}
+async function loadPaymentSettings(){
+ const panel=$("paymentsPanel");
+ if(currentRole!=="admin"){panel.classList.add("hidden");return}
+ panel.classList.remove("hidden");
+ try{const {data,error}=await client.from("payment_settings").select("methods").eq("id","default").maybeSingle();if(error)throw error;paymentFields(data?.methods||[]);message("paymentMsg","Current payment instructions loaded.","success")}
+ catch(err){console.error("Payment settings load failed",err);message("paymentMsg","Could not load payment settings. Apply the Stage 5 migration and refresh.","error")}
+}
+$("paymentSettingsForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();if(currentRole!=="admin"||!currentUser)return;
+ const methods=PAYMENT_METHODS.map((name,i)=>({name,enabled:$("pmEnabled"+i).checked,account_name:$("pmHolder"+i).value.trim(),account_number:$("pmNumber"+i).value.trim(),instructions:$("pmInstructions"+i).value.trim()}));
+ message("paymentMsg","Saving securely…");
+ try{const {error}=await client.from("payment_settings").upsert({id:"default",methods,updated_at:new Date().toISOString(),updated_by:currentUser.id},{onConflict:"id"});if(error)throw error;message("paymentMsg","Payment methods saved. Customers will now see enabled methods in checkout.","success")}
+ catch(err){console.error("Payment settings save failed",err);message("paymentMsg","Save failed: "+err.message,"error")}
+});
+
 async function loadAll(){
  message("tableMsg","Loading records…");
  try{
