@@ -128,6 +128,14 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon clean assembleDebug
 
+      # Save the newly generated debug keystore immediately after the first build.
+      # This runs before emulator tests, so a later emulator crash cannot rotate the app identity.
+      - name: Persist FPI Android signing key
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fpi-android-debug-signing-key-v1
+
       - name: Verify APK signature, alignment and package metadata
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
