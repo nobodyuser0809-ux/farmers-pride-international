@@ -141,5 +141,5 @@ check("115 native email confirmation handles Capacitor deep links",()=>assert.ok
 check("116 Capacitor App plugin is declared for native deep links",()=>assert.ok(pkg.dependencies["@capacitor/app"]));
 check("117 web build bundles the Capacitor App bridge locally",()=>assert.ok(read("scripts/build-web.js").includes("esbuild.buildSync")&&index.includes("capacitor-app-bridge.js")));
 check("118 customer password reset has an in-app password update form",()=>assert.ok(index.includes('id="passwordRecovery"')&&index.includes("updateUser({password}")));
-process.stdout.write("\\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\\n");
+process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
