@@ -64,6 +64,8 @@ jobs:
 
       - name: Create Android project
         run: npx cap add android
+      - name: Configure FPI customer-auth deep link
+        run: node scripts/configure-android-deeplinks.js
 
       - name: Set Android 16 API level for Google Play
         run: |
