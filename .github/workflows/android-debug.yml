@@ -53,6 +53,8 @@ jobs:
 
       - name: Generate Android project
         run: npx cap add android
+      - name: Configure FPI customer-auth deep link
+        run: node scripts/configure-android-deeplinks.js
 
       - name: Sync Capacitor assets
         run: npx cap sync android
