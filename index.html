@@ -378,7 +378,7 @@ function openAdmin(){window.location.href='admin.html'}
 function openAccount(){closeS();$("#accountS").classList.add("on")}
 async function customerSignUp(){
  const email=$("#accountEmail").value.trim().toLowerCase(),password=$("#accountPassword").value,msg=$("#accountMessage");
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){msg.textContent="Enter a valid email address.";return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent="Enter a valid email address.";return}
  if(password.length<10){msg.textContent="Use at least 10 characters.";return}
  msg.textContent="Creating your account…";
  try{
@@ -392,7 +392,7 @@ async function customerSignUp(){
 async function customerResend(){
  const email=$("#accountEmail").value.trim().toLowerCase(),msg=$("#accountMessage");
  if(!email){msg.textContent="Enter your email first.";return}
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){msg.textContent="Enter a valid email address.";return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent="Enter a valid email address.";return}
  msg.textContent="Sending confirmation email…";
  try{
   const r=await fpiSupabase().auth.resend({type:"signup",email,options:{emailRedirectTo:FPI_AUTH_REDIRECT_URL}});
@@ -403,7 +403,7 @@ async function customerResend(){
 async function customerReset(){
  const email=$("#accountEmail").value.trim().toLowerCase();
  if(!email){$("#accountMessage").textContent="Enter your email first.";return}
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){$("#accountMessage").textContent="Enter a valid email address.";return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$("#accountMessage").textContent="Enter a valid email address.";return}
  try{
   const r=await fpiSupabase().auth.resetPasswordForEmail(email,{redirectTo:FPI_AUTH_REDIRECT_URL});
   if(r.error)throw r.error;
