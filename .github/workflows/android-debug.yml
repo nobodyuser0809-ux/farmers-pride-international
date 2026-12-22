@@ -112,11 +112,64 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 1200
+          emulator-boot-timeout: 1800
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 2048
           script: |
-            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            set -euo pipefail
+            APK=android/app/build/outputs/apk/debug/app-debug.apk
+
+            # Wait for Android itself to finish booting before talking to Package Manager.
+            adb wait-for-device
+            booted=""
+            for attempt in $(seq 1 180); do
+              booted="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+              if [ "$booted" = "1" ]; then break; fi
+              sleep 2
+            done
+            if [ "$booted" != "1" ]; then
+              echo "Android emulator did not finish booting."
+              adb logcat -d -t 300 || true
+              exit 1
+            fi
+
+            # The emulator can report boot complete before its package service is ready.
+            package_ready=""
+            for attempt in $(seq 1 60); do
+              if adb shell pm path android >/dev/null 2>&1; then
+                package_ready="yes"
+                break
+              fi
+              adb reconnect device >/dev/null 2>&1 || true
+              sleep 3
+            done
+            if [ "$package_ready" != "yes" ]; then
+              echo "Android Package Manager did not become ready."
+              adb logcat -d -t 500 || true
+              exit 1
+            fi
+
+            # Recover from transient ADB/package-manager pipe failures and retry installation.
+            installed=""
+            for attempt in 1 2 3; do
+              echo "APK installation attempt $attempt/3"
+              adb reconnect device >/dev/null 2>&1 || true
+              adb wait-for-device
+              if adb install -r "$APK"; then
+                installed="yes"
+                break
+              fi
+              adb kill-server || true
+              adb start-server
+              adb wait-for-device
+              sleep 5
+            done
+            if [ "$installed" != "yes" ]; then
+              echo "APK installation failed after three attempts."
+              adb logcat -d -t 500 || true
+              exit 1
+            fi
+
             maestro test --format junit --output runtime-test-results.xml .maestro/fpi-runtime.yaml
 
       - name: Upload Android debug APK and runtime test report
