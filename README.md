@@ -15,7 +15,7 @@ Independent mobile-first agriculture and market-access platform for Farmer’s P
 ## Main files
 
 - `index.html` — public FPI app, learning content, product showcase, farmer hub and enquiry forms.
-- `admin.html` — Supabase-authenticated admin/staff dashboard for farmer/enquiry operations, calendar, moringa articles, product/photo management, in-app announcements and administrator-only payment configuration. Creating/inviting admin accounts is still handled in Supabase, not from this portal.
+- `admin.html` — Supabase-authenticated admin/staff dashboard for farmer/enquiry operations, calendar, moringa articles, product/photo management, in-app announcements and administrator-only payment configuration. Creating/inviting admin accounts is still handled in Supabase, not from this portal. It is a separate installable Admin PWA (`/admin.html`, with `/admin/` as a shortcut) using its own `admin.webmanifest`; it shares the FPI Supabase backend and does not require a second installation for updates.
 - Customer accounts use Supabase Auth sign-up, sign-in and password recovery. Checkout order requests are stored in the FPI enquiries dashboard; payment is still manually confirmed by FPI.
 - The in-app assistant is branded Sadi. It currently uses local FPI guidance; a protected live AI backend is not connected to this app.
 - `config.js` — Supabase project URL and public anon key only.

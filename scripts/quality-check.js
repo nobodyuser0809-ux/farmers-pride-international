@@ -47,7 +47,7 @@ check("21 main page references Open-Meteo forecast service",()=>has(index,/api\.
 check("22 main page loads Leaflet map library",()=>has(index,/leaflet@1\.9\.4\/dist\/leaflet\.js/i));
 check("23 main page loads map tiles from OpenStreetMap",()=>has(index,/tile\.openstreetmap\.org/i));
 check("24 main page has weather refresh control",()=>has(index,/\bid="weatherRefresh"/));
-check("25 main page has forecast location selector",()=>has(index,/\bid="weatherPlaces"/));
+check("25 main page has single selected-area weather selector",()=>has(index,/\bid="weatherLocationSelect"/));
 check("26 main page has forecast display region",()=>has(index,/\bid="weatherForecast"/));
 check("27 main page has weather advice region",()=>has(index,/\bid="weatherAdvice"/));
 check("28 main page has forecast simulation controls",()=>has(index,/\bid="weatherPlay"/));
@@ -111,7 +111,7 @@ check("85 package declares Capacitor CLI",()=>assert.ok(pkg.devDependencies["@ca
 check("86 package has a private project flag",()=>assert.equal(pkg.private,true));
 check("87 Capacitor config uses FPI Android package ID",()=>assert.equal(JSON.parse(read("capacitor.config.json")).appId,"bw.co.farmersprideinternational.app"));
 check("88 Capacitor config uses generated www web directory",()=>assert.equal(JSON.parse(read("capacitor.config.json")).webDir,"www"));
-check("89 web build script includes admin page",()=>has(read("scripts/build-web.js"),/"admin\.html"/));
+check("89 customer web build excludes staff login page",()=>lacks(read("scripts/build-web.js"),/"admin\.html"/));
 check("90 web build script includes main app page",()=>has(read("scripts/build-web.js"),/"index\.html"/));
 check("91 web build script fails for missing required assets",()=>has(read("scripts/build-web.js"),/Required web asset is missing/));
 check("92 main page inline JavaScript parses",()=>inlineScripts(index).forEach((s,i)=>new vm.Script(s,{filename:"index-inline-"+i+".js"})));
@@ -133,5 +133,7 @@ check("107 Stage 8 admin write policies are role-restricted",()=>assert.ok(stage
 check("108 Stage 8 storage bucket restricts uploads to admins",()=>assert.ok(stage8.includes("create policy \"admins upload FPI product photos\"")&&stage8.includes("bucket_id='fpi-products' and public.fpi_has_role('admin')")));
 check("109 standalone privacy policy has a public title and contact",()=>assert.ok(privacy.includes("<title>Privacy Policy")&&privacy.includes("lebanggagoope@gmail.com")));
 check("110 web build and service worker include the privacy policy",()=>assert.ok(read("scripts/build-web.js").includes("privacy.html")&&sw.includes("privacy.html")));
+check("111 customer signup confirmation redirects to the official FPI HTTPS website",()=>has(index,/const FPI_AUTH_REDIRECT_URL="https:\/\/www\.farmersprideinternational\.org\/";/)&&has(index,/emailRedirectTo:FPI_AUTH_REDIRECT_URL/));
+check("112 customer password recovery uses the same official FPI HTTPS redirect",()=>has(index,/redirectTo:FPI_AUTH_REDIRECT_URL/)&&lacks(index,/localhost:3000/));
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;

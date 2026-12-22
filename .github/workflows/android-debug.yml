@@ -2,8 +2,10 @@ name: Build and verify FPI Android APK
 
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     branches: [main]
+  push:
+    branches: [main, admin-app-pwa-emulator-fix]
     paths:
       - 'index.html'
       - 'admin.html'
@@ -23,7 +25,7 @@ permissions:
 
 jobs:
   build-android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out FPI source
         uses: actions/checkout@v4
@@ -50,6 +52,9 @@ jobs:
 
       - name: Run 104 FPI quality and security checks
         run: node scripts/quality-check.js
+
+      - name: Run admin orders, CSV and installability regression tests
+        run: npm run test:admin
 
       - name: Generate Android project
         run: npx cap add android
@@ -81,11 +86,55 @@ jobs:
           grep -Eq 'minSdkVersion = 23' android/variables.gradle
           grep -Eq 'targetSdkVersion = 35' android/variables.gradle
 
+      - name: Set Android update version
+        run: |
+          python3 - <<'PY'
+          import os, re
+          path = "android/app/build.gradle"
+          with open(path, encoding="utf-8") as f:
+              gradle = f.read()
+          version_code = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
+          version_name = '"1.0.' + str(version_code) + '"'
+          # Update the existing Gradle declarations without regex escaping issues.
+          lines = gradle.splitlines()
+          code_count = 0
+          name_count = 0
+          for index, line in enumerate(lines):
+              stripped = line.lstrip()
+              indent = line[:len(line) - len(stripped)]
+              if stripped.startswith("versionCode " ) or stripped.startswith("versionCode ="):
+                  lines[index] = indent + "versionCode " + str(version_code)
+                  code_count += 1
+              elif stripped.startswith("versionName ") or stripped.startswith("versionName ="):
+                  lines[index] = indent + "versionName " + version_name
+                  name_count += 1
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Expected one existing versionCode and versionName (counts: %s/%s)" % (code_count, name_count))
+          gradle = "\n".join(lines) + "\n"
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(gradle)
+          print("FPI update version: 1.0." + str(version_code) + " (versionCode " + str(version_code) + ")")
+          PY
+          grep -E 'versionCode|versionName' android/app/build.gradle
+
+      - name: Restore persistent debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fpi-android-debug-signing-key-v1
       - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew --no-daemon clean assembleDebug
+
+      # Save the newly generated debug keystore immediately after the first build.
+      # This runs before emulator tests, so a later emulator crash cannot rotate the app identity.
+      - name: Persist FPI Android signing key
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fpi-android-debug-signing-key-v1
 
       - name: Verify APK signature, alignment and package metadata
         run: |
@@ -97,6 +146,7 @@ jobs:
           "$BUILD_TOOLS/aapt" dump badging "$APK" | tee apk-metadata.txt
           grep -q "package: name='bw.co.farmersprideinternational.app'" apk-metadata.txt
           grep -q "sdkVersion:'23'" apk-metadata.txt
+          grep -q "versionCode='${GITHUB_RUN_NUMBER}'" apk-metadata.txt
 
       - name: Install Maestro UI test runner
         run: |
@@ -105,6 +155,9 @@ jobs:
 
       - name: Run Maestro Android emulator UI assertions
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # GitHub Linux runners can lack KVM. Android Emulator otherwise exits when the action disables acceleration.
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           # The APK targets SDK 35, but runtime coverage can run on API 30.
           # A lighter image is more reliable on GitHub's software-rendered Linux VM.
@@ -112,10 +165,12 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 1200
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          emulator-boot-timeout: 900
+          # The action's animation-setting adb calls can hit a broken pipe on slow TCG emulators.
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader -noaudio -no-boot-anim -no-snapshot -no-snapshot-load -no-snapshot-save
           script: |
+            adb wait-for-device
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             maestro test --format junit --output runtime-test-results.xml .maestro/fpi-runtime.yaml
 

@@ -1,0 +1,20 @@
+{
+  "id": "/admin.html",
+  "name": "Farmer’s Pride International Admin",
+  "short_name": "FPI Admin",
+  "description": "Secure administration workspace for Farmer’s Pride International.",
+  "start_url": "/admin.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f6ef",
+  "theme_color": "#174b2b",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
