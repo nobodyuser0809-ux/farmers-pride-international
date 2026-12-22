@@ -157,12 +157,26 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease assembleRelease
 
+      - name: Restore persistent FPI debug signing key
+        if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 == '' || env.FPI_UPLOAD_STORE_PASSWORD == '' || env.FPI_UPLOAD_KEY_ALIAS == '' || env.FPI_UPLOAD_KEY_PASSWORD == '' }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fpi-android-debug-signing-key-v1
+
       - name: Build debug APK (until production key is configured)
         if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 == '' || env.FPI_UPLOAD_STORE_PASSWORD == '' || env.FPI_UPLOAD_KEY_ALIAS == '' || env.FPI_UPLOAD_KEY_PASSWORD == '' }}
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
+
+      - name: Persist FPI debug signing key
+        if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 == '' || env.FPI_UPLOAD_STORE_PASSWORD == '' || env.FPI_UPLOAD_KEY_ALIAS == '' || env.FPI_UPLOAD_KEY_PASSWORD == '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fpi-android-debug-signing-key-v1
 
       - name: Upload Google Play Android App Bundle
         if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 != '' && env.FPI_UPLOAD_STORE_PASSWORD != '' && env.FPI_UPLOAD_KEY_ALIAS != '' && env.FPI_UPLOAD_KEY_PASSWORD != '' }}
