@@ -133,5 +133,13 @@ check("107 Stage 8 admin write policies are role-restricted",()=>assert.ok(stage
 check("108 Stage 8 storage bucket restricts uploads to admins",()=>assert.ok(stage8.includes("create policy \"admins upload FPI product photos\"")&&stage8.includes("bucket_id='fpi-products' and public.fpi_has_role('admin')")));
 check("109 standalone privacy policy has a public title and contact",()=>assert.ok(privacy.includes("<title>Privacy Policy")&&privacy.includes("lebanggagoope@gmail.com")));
 check("110 web build and service worker include the privacy policy",()=>assert.ok(read("scripts/build-web.js").includes("privacy.html")&&sw.includes("privacy.html")));
+check("111 customer auth uses native callback and official HTTPS web fallback",()=>assert.ok(index.includes("bw.co.farmersprideinternational.app://auth-callback")&&index.includes("https://www.farmersprideinternational.org/")&&index.includes("emailRedirectTo:FPI_AUTH_REDIRECT_URL")));
+check("112 customer password recovery uses the shared auth callback URL",()=>assert.ok(index.includes("redirectTo:FPI_AUTH_REDIRECT_URL")&&!index.includes("localhost:3000")));
+check("113 customer registration validates email and password",()=>assert.ok(index.includes("Enter a valid email address")&&index.includes("password.length<10")));
+check("114 customer can resend email confirmation",()=>assert.ok(index.includes("customerResend")&&index.includes('auth.resend({type:"signup"')));
+check("115 native email confirmation handles Capacitor deep links",()=>assert.ok(index.includes("appUrlOpen")&&index.includes("exchangeCodeForSession")&&index.includes("getLaunchUrl")));
+check("116 Capacitor App plugin is declared for native deep links",()=>assert.ok(pkg.dependencies["@capacitor/app"]));
+check("117 web build bundles the Capacitor App bridge locally",()=>assert.ok(read("scripts/build-web.js").includes("esbuild.buildSync")&&index.includes("capacitor-app-bridge.js")));
+check("118 customer password reset has an in-app password update form",()=>assert.ok(index.includes('id="passwordRecovery"')&&index.includes("updateUser({password}")));
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;

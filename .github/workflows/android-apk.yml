@@ -64,6 +64,8 @@ jobs:
 
       - name: Create Android project
         run: npx cap add android
+      - name: Configure FPI customer-auth deep link
+        run: node scripts/configure-android-deeplinks.js
 
       - name: Set Android 16 API level for Google Play
         run: |
@@ -155,12 +157,37 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease assembleRelease
 
+      - name: Restore persistent FPI debug signing key
+        if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 == '' || env.FPI_UPLOAD_STORE_PASSWORD == '' || env.FPI_UPLOAD_KEY_ALIAS == '' || env.FPI_UPLOAD_KEY_PASSWORD == '' }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fpi-android-debug-signing-key-v1
+
       - name: Build debug APK (until production key is configured)
         if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 == '' || env.FPI_UPLOAD_STORE_PASSWORD == '' || env.FPI_UPLOAD_KEY_ALIAS == '' || env.FPI_UPLOAD_KEY_PASSWORD == '' }}
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
+
+      - name: Verify debug APK signature, alignment and package identity
+        if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 == '' || env.FPI_UPLOAD_STORE_PASSWORD == '' || env.FPI_UPLOAD_KEY_ALIAS == '' || env.FPI_UPLOAD_KEY_PASSWORD == '' }}
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee apk-metadata.txt
+          grep -q "package: name='bw.co.farmersprideinternational.app'" apk-metadata.txt
+
+      - name: Persist FPI debug signing key
+        if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 == '' || env.FPI_UPLOAD_STORE_PASSWORD == '' || env.FPI_UPLOAD_KEY_ALIAS == '' || env.FPI_UPLOAD_KEY_PASSWORD == '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fpi-android-debug-signing-key-v1
 
       - name: Upload Google Play Android App Bundle
         if: ${{ env.FPI_UPLOAD_KEYSTORE_BASE64 != '' && env.FPI_UPLOAD_STORE_PASSWORD != '' && env.FPI_UPLOAD_KEY_ALIAS != '' && env.FPI_UPLOAD_KEY_PASSWORD != '' }}

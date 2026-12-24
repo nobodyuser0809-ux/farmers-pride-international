@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const esbuild = require("esbuild");
 
 const root = path.resolve(__dirname, "..");
 const out = path.join(root, "www");
@@ -26,3 +27,6 @@ for (const file of files) {
 }
 
 console.log("FPI web app prepared in ./www");
+
+ // Bundle Capacitor's App plugin locally so native deep links work offline.
+esbuild.buildSync({entryPoints:[path.join(root,"scripts/capacitor-app-bridge.js")],bundle:true,platform:"browser",format:"iife",outfile:path.join(out,"capacitor-app-bridge.js")});
