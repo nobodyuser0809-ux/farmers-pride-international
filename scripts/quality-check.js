@@ -143,6 +143,7 @@ check("116 customer navigation matches the FPI customer mockup",()=>{const nav=i
 check("117 customer farmer registration form uses the farmers table",()=>{has(index,/id="farmerRegistrationForm"/);has(index,/from\("farmers"\)\.insert\(payload\)/);});
 check("118 customer account creation requests email confirmation redirect",()=>{has(index,/emailRedirectTo:fpiRedirectTo\(\)/);has(index,/data:\{full_name:name\}/);});
 check("119 customer account signup checks password confirmation and consent",()=>{has(index,/password!==confirm/);has(index,/accountPrivacyConsent/);});
+check("121 customer confirmation and recovery redirects use the official FPI HTTPS site",()=>{assert.ok(index.includes('return "https://www.farmersprideinternational.org/"'));assert.ok(!index.includes("localhost:3000"));});
 check("120 weather and workshops remain reachable from customer home",()=>{has(index,/href="#weather"/);has(index,/href="#workshops"/);has(index,/href="#help"/);});
 
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
