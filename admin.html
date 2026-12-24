@@ -7,6 +7,45 @@
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#183321;background:#f2f6ef;--green:#246b3b;--line:#dce6da;--muted:#627366}
 *{box-sizing:border-box}body{margin:0}header{background:#174b2b;color:white;padding:16px max(16px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}.admin-brand{display:flex;align-items:center;gap:12px}.admin-brand img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}main{max-width:1100px;margin:auto;padding:18px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.hidden{display:none!important}input,select,button{font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px}input,select{max-width:100%;background:white;color:#183321}button{cursor:pointer;background:var(--green);color:white;border:0;font-weight:650}.secondary{background:#e8f1e7;color:#205b32}.danger{background:#a52b2b}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:170px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:#174b2b}.muted{color:var(--muted)}.stat{font-size:24px;font-weight:800}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted)}td{font-size:14px}.status{min-width:120px}.payment-method{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.payment-method label{font-weight:600}.payment-method input[type=checkbox]{width:auto}.notice{padding:10px;background:#fff5d9;border-radius:8px;color:#5a430d}.error{color:#a52b2b}.success{color:#246b3b}small{color:var(--muted)}label{display:block;font-weight:650;margin:8px 0 4px}.admin-cal{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:#fbfdf9}.admin-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.admin-cal-grid button{padding:9px 2px;background:#edf4eb;color:#205b32;border-radius:8px}.admin-cal-grid button.selected{background:#246b3b;color:white}.admin-cal-grid .weekday{font-size:12px;color:var(--muted);padding:4px 0}.admin-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.admin-cal-head button{padding:6px 12px}.order-controls{min-width:255px;display:grid;gap:6px}.order-controls select,.order-controls input,.order-controls textarea{width:100%;max-width:none;font-size:13px;padding:7px}.order-controls textarea{min-height:52px;resize:vertical}.order-controls button{width:100%}
+
+/* Mobile dashboard layout repair */
+@media (max-width: 640px) {
+  header { padding: 12px 14px; align-items: flex-start; flex-wrap: wrap; }
+  .admin-brand { min-width: 0; }
+  .admin-brand img { width: 40px; height: 40px; }
+  .admin-brand strong { font-size: 14px; }
+  main { padding: 10px; }
+  #dashboard > .row:first-child { align-items: flex-start; }
+  #dashboard > .row:first-child h1 { font-size: clamp(24px, 7vw, 30px); line-height: 1.15; }
+  #dashboard > .row:nth-child(2) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #dashboard > .row:nth-child(2) > .panel {
+    min-width: 0;
+    margin: 0;
+    padding: 12px;
+    overflow-wrap: anywhere;
+  }
+  #dashboard .panel { padding: 13px; margin: 9px 0; }
+  #dashboard .tabs { gap: 6px; }
+  #dashboard .tabs button { flex: 1 1 42%; min-width: 0; padding: 9px 10px; font-size: 13px; }
+  #dashboard .row { gap: 7px; }
+  #dashboard .row > input,
+  #dashboard .row > select { min-width: 0; flex: 1 1 100%; }
+  #dashboard .row > button { flex: 1 1 auto; }
+  .tablewrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  table { min-width: 650px; }
+  .payment-method { min-width: 0; }
+  .order-controls { min-width: 220px; }
+}
+@media (max-width: 360px) {
+  #dashboard > .row:nth-child(2) { grid-template-columns: 1fr; }
+  #dashboard > .row:nth-child(2) > .panel { display: flex; justify-content: space-between; align-items: center; }
+  #dashboard > .row:nth-child(2) .stat { font-size: 22px; }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
 </head>
