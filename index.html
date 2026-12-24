@@ -145,7 +145,7 @@ input,select,textarea{border-radius:12px}
 <script src="config.js"></script>
 </head>
 <body>
-<header><span class="brand"><img class="brand-logo" src="https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png" alt="Farmer’s Pride International logo">Farmer’s Pride</span><div class="row" style="gap:6px"><button class="btn alt" onclick="openAccount()">Account</button><button class="btn alt" onclick="openAdmin()">Admin</button><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></div></header>
+<header><span class="brand"><img class="brand-logo" src="https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png" alt="Farmer’s Pride International logo">Farmer’s Pride</span><div class="row" style="gap:6px"><button class="btn alt" onclick="openAccount()">Account</button><button class="cartb" onclick="openCart()" aria-label="Open cart">🛒 <span id="cc">0</span></button></div></header>
 <main>
 <section class="view" id="home"><div id="announcementsFeed"></div>
 <div class="hero"><h1>Grown by Botswana’s farmers, made for your table.</h1>
@@ -209,8 +209,8 @@ input,select,textarea{border-radius:12px}
 <div class="weather-summary card"><div class="row"><div><h3 style="margin:0">Botswana farming weather</h3><p class="m" id="weatherUpdated">Live data loads when you open this page.</p></div><button class="btn alt" id="weatherRefresh" onclick="loadFpiWeather()">↻ Refresh</button></div><div id="weatherStatus" class="status-note" style="margin-top:10px">Connecting to the weather service…</div></div>
 <div class="card"><div class="row"><h3 style="margin:0">Live rain radar</h3><span class="m">RainViewer radar tiles</span></div><div class="row" style="margin:8px 0"><button class="btn" id="radarToggle" onclick="toggleFpiRadar()">▶ Show rain radar</button><span class="m" id="radarStatus">Radar is off to save mobile data.</span></div><div id="fpiWeatherMap" role="application" aria-label="Interactive weather and live precipitation radar map across Botswana"></div><p class="m" style="margin-top:8px">When enabled, the coloured overlay shows the latest available precipitation radar frame; it is not a forecast. Tap a location marker for current conditions. Base map © OpenStreetMap · Radar © RainViewer.</p></div>
 <div class="card"><div class="row"><h3 style="margin:0">Live weather simulation</h3><span class="m">Forecast visualisation</span></div><div id="weatherScene" class="weather-sim cloudy" aria-live="polite"><div class="sim-sun"></div><div class="sim-cloud">☁️</div><div class="sim-cloud two">☁️</div><div class="sim-rain">╱ ╱ ╱ ╱</div><div class="sim-lightning">⚡</div><div class="sim-ground"></div><div class="sim-top"><div><div id="simTemp" class="sim-temp">--°</div><div id="simDesc" class="sim-desc">Waiting for forecast…</div><div id="simWind" class="m">Wind -- km/h</div></div><div id="simPlace" style="font-weight:800">Gaborone</div></div><div id="simCaption" class="sim-caption">Weather scene follows the selected forecast hour</div></div><div class="weather-hour-controls"><button class="btn alt" id="weatherPlay" onclick="toggleWeatherPlayback()">▶ Play</button><span id="weatherHourLabel" class="weather-hour-label">Now</span><input id="weatherHour" type="range" min="0" max="23" value="0" step="1" oninput="scrubFpiWeather(this.value)" aria-label="Choose forecast hour"><span id="weatherRainChance" class="m">Rain --%</span></div><p class="weather-sim-legend">Animated illustration based on the selected location’s hourly forecast. It is not a radar image or a separate prediction model.</p></div>
-<div class="card"><h3>Weather across farming areas</h3><div id="weatherPlaces" class="weather-places"><p class="m">Loading regional readings…</p></div></div>
-<div class="card"><h3>7-day outlook</h3><p class="m">Select a location above to see its daily forecast.</p><div id="weatherForecast"><p class="m">Forecast will appear after weather data loads.</p></div></div>
+<div class="card"><h3>Choose your farming area</h3><label class="f" for="weatherArea">Town or farming area</label><select id="weatherArea" onchange="selectFpiWeather(this.value)" aria-label="Choose weather location"></select><p class="m">Only the selected area is requested and displayed, helping reduce mobile data use.</p></div>
+<div class="card"><h3>10-day outlook</h3><p class="m">Select a location above to see its daily forecast.</p><div id="weatherForecast"><p class="m">Forecast will appear after weather data loads.</p></div></div>
 <div class="card"><h3>Farming guidance</h3><div id="weatherAdvice"><p class="m">Advice will be based on the latest available conditions.</p></div><p class="m">Forecasts are guidance, not guarantees. Check local conditions and agricultural extension advice before major field decisions.</p></div>
 <div class="m">Weather data: Open-Meteo forecast service. Readings are retrieved live when this page is opened; coverage and forecast accuracy vary by location.</div>
 </section>
@@ -235,8 +235,8 @@ input,select,textarea{border-radius:12px}
 <div class="card"><h3>👩🏽‍🌾 Farmer stories</h3><p class="m" style="margin:0">Profiles of growers, their land and their experience appear here once FPI confirms them.</p></div>
 <div class="card"><h3>📍 Growing clusters</h3><p class="m" style="margin:0">A map of participating communities and training activity, added after locations are confirmed.</p></div>
 <div class="card"><h3>🔎 Trace a batch</h3><p class="m">Enter the batch code printed under the QR code on your FPI product pack.</p><div class="row" style="flex-wrap:nowrap"><input id="bc" placeholder="Batch code" style="margin:0"><button class="btn" onclick="trace()">Trace</button></div><div id="tr" role="status" style="margin-top:8px"></div></div></section>
-<section class="view" id="privacy"><div class="card"><h2>Privacy information</h2><p>When you submit a farmer registration, enquiry or order request, the details you provide are sent to the FPI database so the team can respond.</p><p>Do not submit passwords, payment card details or sensitive personal information in these forms. Only authorised FPI team members should access enquiries through the administration portal.</p><p class="m" style="margin-top:14px"><a class="btn alt" href="admin.html">FPI team administration sign-in</a></p><p>Read the <a href="privacy.html">full FPI Privacy Policy</a> for information about data use, service providers, weather location, retention and privacy requests. For privacy questions, email <a href="mailto:lebanggagoope@gmail.com">lebanggagoope@gmail.com</a>.</p><a class="btn alt" href="https://www.farmersprideinternational.org/" target="_blank" rel="noopener">FPI official website</a></div></section>
-<section class="view" id="platform-info"><div class="card"><h3>Platform status</h3><p><a class="btn alt" href="admin.html">FPI team administration</a> <a class="btn alt" href="#privacy">Privacy information</a></p><p class="m">This is FPI’s independent online platform. Authorised administrators manage public content, products, events, moringa articles and payment instructions. Customer accounts and enquiry/order requests use Supabase. The app does not collect or automatically verify payments. A payment gateway, Shopify checkout, external email/SMS/push notifications, inventory control and verified farmer/batch traceability are not yet connected. The public privacy policy is available from the Privacy Information section and the app store listing.</p></div></section>
+<section class="view" id="privacy"><div class="card"><h2>Privacy information</h2><p>When you submit a farmer registration, enquiry or order request, the details you provide are sent to the FPI database so the team can respond.</p><p>Do not submit passwords, payment card details or sensitive personal information in these forms. Only authorised FPI team members should access enquiries through the administration portal.</p><p>Read the <a href="privacy.html">full FPI Privacy Policy</a> for information about data use, service providers, weather location, retention and privacy requests. For privacy questions, email <a href="mailto:lebanggagoope@gmail.com">lebanggagoope@gmail.com</a>.</p><a class="btn alt" href="https://www.farmersprideinternational.org/" target="_blank" rel="noopener">FPI official website</a></div></section>
+<section class="view" id="platform-info"><div class="card"><h3>Platform status</h3><p><a class="btn alt" href="#privacy">Privacy information</a></p><p class="m">This is FPI’s independent online platform. Authorised administrators manage public content, products, events, moringa articles and payment instructions. Customer accounts and enquiry/order requests use Supabase. The app does not collect or automatically verify payments. A payment gateway, Shopify checkout, external email/SMS/push notifications, inventory control and verified farmer/batch traceability are not yet connected. The public privacy policy is available from the Privacy Information section and the app store listing.</p></div></section>
 </main>
 
 <nav><a href="#home"><b>🏠</b>Home</a><a href="#shop"><b>🛍️</b>Shop</a><a href="#learn"><b>🌱</b>Learn</a><a href="#weather"><b>🌦️</b>Weather</a><a href="#workshops"><b>📅</b>Workshops</a><a href="#help"><b>☎️</b>Help</a></nav>
@@ -351,7 +351,7 @@ async function initFpiManagedContent(){
  else if(announcements.error)console.warn("FPI announcements load failed",announcements.error);
 }
 async function initCustomerAuth(){try{const c=fpiSupabase(),r=await c.auth.getSession();fpiUser=r.data.session?.user||null;c.auth.onAuthStateChange((_e,ss)=>{fpiUser=ss?.user||null;$("#accountIdentity").textContent=fpiUser?"Signed in as "+fpiUser.email:"";initFpiManagedContent()})}catch(e){console.warn(e)}}
-function openAdmin(){window.location.href='admin.html'}
+
 function openAccount(){closeS();$("#accountS").classList.add("on")}
 async function customerSignUp(){const email=$("#accountEmail").value.trim(),password=$("#accountPassword").value;if(password.length<10){$("#accountMessage").textContent="Use at least 10 characters.";return}try{const r=await fpiSupabase().auth.signUp({email,password});if(r.error)throw r.error;$("#accountMessage").textContent=r.data.session?"Account created.":"Check your email to confirm your account."}catch(e){$("#accountMessage").textContent=e.message||"Sign-up failed."}}
 async function customerReset(){const email=$("#accountEmail").value.trim();if(!email){$("#accountMessage").textContent="Enter your email first.";return}try{const r=await fpiSupabase().auth.resetPasswordForEmail(email);if(r.error)throw r.error;$("#accountMessage").textContent="If the account exists, a reset email has been sent."}catch(e){$("#accountMessage").textContent=e.message||"Reset failed."}}
@@ -433,19 +433,7 @@ const FPI_WEATHER_PLACES=[
  {name:"Kasane",lat:-17.8000,lon:25.1500},
  {name:"Palapye",lat:-22.5460,lon:27.1250},
  {name:"Serowe",lat:-22.3875,lon:26.7108},
- /* Neighbouring-country weather points */
- {name:"Johannesburg, South Africa",lat:-26.2041,lon:28.0473},
- {name:"Pretoria, South Africa",lat:-25.7479,lon:28.2293},
- {name:"Polokwane, South Africa",lat:-23.9045,lon:29.4689},
- {name:"Upington, South Africa",lat:-28.4478,lon:21.2561},
- {name:"Windhoek, Namibia",lat:-22.5609,lon:17.0658},
- {name:"Gobabis, Namibia",lat:-22.4500,lon:18.9667},
- {name:"Rundu, Namibia",lat:-17.9167,lon:19.7667},
- {name:"Harare, Zimbabwe",lat:-17.8252,lon:31.0335},
- {name:"Bulawayo, Zimbabwe",lat:-20.1325,lon:28.6265},
- {name:"Gweru, Zimbabwe",lat:-19.4500,lon:29.8167},
- {name:"Lusaka, Zambia",lat:-15.3875,lon:28.3228},
- {name:"Livingstone, Zambia",lat:-17.8419,lon:25.8544}
+
 ];
 let fpiWeatherMap=null,fpiWeatherRows=[],fpiWeatherSelected="Gaborone";
 let fpiRadarLayer=null,fpiRadarEnabled=false,fpiRadarFrames=null;
@@ -476,21 +464,23 @@ async function loadFpiWeather(){
  const status=document.getElementById("weatherStatus"),refresh=document.getElementById("weatherRefresh");
  if(!status)return;
  if(refresh)refresh.disabled=true;
- status.textContent="Retrieving live weather across Botswana and neighbouring countries…";
+ status.textContent="Loading the selected farming area…";
+ const place=FPI_WEATHER_PLACES.find(p=>p.name===fpiWeatherSelected)||FPI_WEATHER_PLACES[0];
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
  try{
-  const rows=await Promise.all(FPI_WEATHER_PLACES.map(async p=>{
-   const u="https://api.open-meteo.com/v1/forecast?latitude="+p.lat+"&longitude="+p.lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&forecast_days=7&timezone=Africa%2FGaborone";
-   const res=await fetch(u);if(!res.ok)throw new Error("Weather service returned "+res.status);
-   const d=await res.json();return {...p,data:d};
-  }));
-  fpiWeatherRows=rows;
-  status.textContent="Live forecast data loaded for "+rows.length+" locations across Botswana and neighbouring countries.";
+  const u="https://api.open-meteo.com/v1/forecast?latitude="+place.lat+"&longitude="+place.lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&forecast_days=10&timezone=Africa%2FGaborone";
+  const res=await fetch(u,{signal:controller.signal});if(!res.ok)throw new Error("Weather service returned "+res.status);
+  const data=await res.json();if(!data.current||!data.hourly||!data.daily)throw new Error("Weather service returned incomplete forecast data");
+  fpiWeatherRows=[{...place,data}];status.textContent="Live weather loaded for "+place.name+".";
   const stamp=new Date();document.getElementById("weatherUpdated").textContent="Updated "+stamp.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+" · "+stamp.toLocaleDateString("en-GB");
   renderFpiWeather();if(fpiWeatherMap)setTimeout(()=>fpiWeatherMap.invalidateSize(),100);
  }catch(e){
-  console.error("FPI weather load failed",e);
-  status.textContent="Weather data could not be reached right now. Check your connection and tap Refresh. No readings are being fabricated.";
- }finally{if(refresh)refresh.disabled=false;}
+  console.error("FPI weather load failed for "+place.name,e);fpiWeatherRows=[];
+  status.textContent=e.name==="AbortError"?"Weather request timed out. Check your connection and tap Refresh.":"Weather for "+place.name+" is temporarily unavailable. Choose another area or tap Refresh. No readings are fabricated.";
+  document.getElementById("weatherPlaces")?.replaceChildren();
+  document.getElementById("weatherForecast").innerHTML="<p class='m'>No forecast is available for this area right now.</p>";
+  document.getElementById("weatherAdvice").innerHTML="<p class='m'>Farming guidance will appear when live weather data is available.</p>";
+ }finally{clearTimeout(timeout);if(refresh)refresh.disabled=false;}
 }
 async function loadFpiRadar(){
  const status=document.getElementById("radarStatus");
@@ -522,19 +512,31 @@ function toggleFpiRadar(){
  else if(fpiRadarLayer)fpiWeatherMap.removeLayer(fpiRadarLayer);
 }
 function renderFpiWeather(){
- const host=document.getElementById("weatherPlaces");if(!host||!fpiWeatherRows.length)return;
- host.innerHTML=fpiWeatherRows.map(x=>{const c=x.data.current;return '<button class="weather-place '+(x.name===fpiWeatherSelected?'active':'')+'" onclick="selectFpiWeather(\''+x.name+'\')"><b>'+x.name+'</b><span class="weather-temp">'+Math.round(c.temperature_2m)+'°C</span><span class="m">'+fpiWeatherCode(c.weather_code)+' · Rain '+c.precipitation+' mm</span></button>'}).join("");
+ const picker=document.getElementById("weatherArea");
+ if(picker&&!picker.options.length)picker.innerHTML=FPI_WEATHER_PLACES.map(p=>'<option value="'+p.name.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+p.name+'</option>').join("");
+ if(picker)picker.value=fpiWeatherSelected;
+ const x=fpiWeatherRows[0];if(!x)return;const c=x.data.current;
+ const host=document.getElementById("weatherPlaces");
+ if(host)host.innerHTML='<div class="weather-place active"><b>'+x.name+'</b><span class="weather-temp">'+Math.round(c.temperature_2m)+'°C</span><span class="m">'+fpiWeatherCode(c.weather_code)+' · Rain '+c.precipitation+' mm</span></div>';
  if(!fpiWeatherMap&&window.L){
-  fpiWeatherMap=L.map("fpiWeatherMap",{scrollWheelZoom:false}).setView([-21.8,25.2],4.2);
+  fpiWeatherMap=L.map("fpiWeatherMap",{scrollWheelZoom:false}).setView([x.lat,x.lon],8);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(fpiWeatherMap);
  }
  if(fpiWeatherMap){
   fpiWeatherMap.eachLayer(l=>{if(l instanceof L.Marker)fpiWeatherMap.removeLayer(l)});
-  fpiWeatherRows.forEach(x=>{const c=x.data.current;const icon=L.divIcon({className:"",html:'<div class="weather-marker">'+Math.round(c.temperature_2m)+'° · '+x.name+'</div>',iconSize:null});L.marker([x.lat,x.lon],{icon}).addTo(fpiWeatherMap).bindPopup('<b>'+x.name+'</b><br>'+Math.round(c.temperature_2m)+'°C · '+fpiWeatherCode(c.weather_code)+'<br>Rain: '+c.precipitation+' mm<br>Wind: '+c.wind_speed_10m+' km/h').on("click",()=>selectFpiWeather(x.name));});
+  const icon=L.divIcon({className:"",html:'<div class="weather-marker">'+Math.round(c.temperature_2m)+'° · '+x.name+'</div>',iconSize:null});
+  L.marker([x.lat,x.lon],{icon}).addTo(fpiWeatherMap).bindPopup('<b>'+x.name+'</b><br>'+Math.round(c.temperature_2m)+'°C · '+fpiWeatherCode(c.weather_code)+'<br>Rain: '+c.precipitation+' mm<br>Wind: '+c.wind_speed_10m+' km/h');
+  fpiWeatherMap.setView([x.lat,x.lon],8);
  }
  showFpiForecast();showFpiWeatherSimulation(0);
 }
-function selectFpiWeather(name){fpiWeatherSelected=name;renderFpiWeather();if(fpiWeatherMap){const p=fpiWeatherRows.find(x=>x.name===name);if(p)fpiWeatherMap.setView([p.lat,p.lon],7)}}
+function selectFpiWeather(name){
+ if(!FPI_WEATHER_PLACES.some(p=>p.name===name))return;
+ if(name===fpiWeatherSelected&&fpiWeatherRows.length)return;
+ fpiWeatherSelected=name;fpiWeatherRows=[];
+ const status=document.getElementById("weatherStatus");if(status)status.textContent="Switching to "+name+"…";
+ loadFpiWeather();
+}
 function showFpiForecast(){
  const x=fpiWeatherRows.find(p=>p.name===fpiWeatherSelected)||fpiWeatherRows[0];if(!x)return;
  const d=x.data.daily,labels=d.time.map(t=>new Date(t+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric"}));
