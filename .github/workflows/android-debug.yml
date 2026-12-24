@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   build-android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out FPI source
         uses: actions/checkout@v4
@@ -105,16 +105,18 @@ jobs:
 
       - name: Run Maestro Android emulator UI assertions
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # Permit software emulation on GitHub runners without hardware KVM acceleration.
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
-          # The APK targets SDK 35, but runtime coverage can run on API 30.
-          # A lighter image is more reliable on GitHub's software-rendered Linux VM.
+          # API 30 is sufficient for runtime smoke tests; keep the emulator lightweight.
           api-level: 30
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 1800
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 2048
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader -noaudio -no-boot-anim -no-snapshot -no-snapshot-load -no-snapshot-save
           script: |
             set -euo pipefail
             APK=android/app/build/outputs/apk/debug/app-debug.apk
