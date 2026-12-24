@@ -108,13 +108,13 @@ function setFilterOptions(){
 }
 function orderField(name,value,options,id){return '<select data-order-field="'+name+'" data-order-id="'+id+'" aria-label="'+name.replace(/_/g," ")+'">'+selectOptions(options,value)+'</select>';}
 function orderControls(r){
- const e=r.extra||{},id=safe(r.id);
+ const e=r.extra||{},id=safe(r.id),note=safe((window.fpiOrderNotes||{})[r.id]||"");
  return '<div class="order-controls">'+
  '<label>Order stage'+orderField("order_stage",e.order_stage||"new",ORDER_STAGES,id)+'</label>'+
  '<label>Payment'+orderField("payment_stage",e.payment_stage||"pending",PAYMENT_STAGES,id)+'</label>'+
  '<label>Delivery'+orderField("delivery_stage",e.delivery_stage||"pending",DELIVERY_STAGES,id)+'</label>'+
  '<label>Tracking reference<input data-order-field="tracking_reference" data-order-id="'+id+'" maxlength="120" value="'+safe(e.tracking_reference||"")+'" placeholder="Courier / tracking code"></label>'+
- '<label>Internal note<textarea data-order-field="admin_note" data-order-id="'+id+'" maxlength="500" placeholder="Internal order note">'+safe(e.admin_note||"")+'</textarea></label>'+
+ '<label>Internal note<textarea data-order-field="admin_note" data-order-id="'+id+'" maxlength="500" placeholder="Internal order note">'+note+'</textarea></label>'+
  '<button type="button" data-order-save="'+id+'">Save order updates</button></div>';
 }
 function message(id,t,cls=""){const e=$(id);e.textContent=t;e.className=cls;}
@@ -212,11 +212,13 @@ $("paymentSettingsForm").addEventListener("submit",async ev=>{
 async function loadAll(){
  message("tableMsg","Loading records…");
  try{
-  const [f,e]=await Promise.all([
+  const [f,e,n]=await Promise.all([
    client.from("farmers").select("*").order("created_at",{ascending:false}).limit(500),
-   client.from("enquiries").select("*").order("created_at",{ascending:false}).limit(500)
+   client.from("enquiries").select("*").order("created_at",{ascending:false}).limit(500),
+   client.rpc("fpi_get_order_admin_notes")
   ]);
-  if(f.error||e.error)throw (f.error||e.error);
+  if(f.error||e.error||n.error)throw (f.error||e.error||n.error);
+  window.fpiOrderNotes=Object.fromEntries((n.data||[]).map(x=>[x.enquiry_id,x.admin_note]));
   $("farmerCount").textContent=f.data.length;$("enquiryCount").textContent=e.data.filter(x=>!(x.kind==="product"&&x.extra&&x.extra.order_reference)).length;
   $("orderCount").textContent=e.data.filter(x=>x.kind==="product"&&x.extra&&x.extra.order_reference).length;
   $("newCount").textContent=[...f.data,...e.data].filter(x=>x.status==="new").length;
