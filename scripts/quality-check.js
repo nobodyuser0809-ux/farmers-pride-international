@@ -47,7 +47,7 @@ check("21 main page references Open-Meteo forecast service",()=>has(index,/api\.
 check("22 main page loads Leaflet map library",()=>has(index,/leaflet@1\.9\.4\/dist\/leaflet\.js/i));
 check("23 main page loads map tiles from OpenStreetMap",()=>has(index,/tile\.openstreetmap\.org/i));
 check("24 main page has weather refresh control",()=>has(index,/\bid="weatherRefresh"/));
-check("25 main page has forecast location selector",()=>has(index,/\bid="weatherPlaces"/));
+check("25 main page has selected-area weather picker",()=>has(index,/\bid="weatherArea"/));
 check("26 main page has forecast display region",()=>has(index,/\bid="weatherForecast"/));
 check("27 main page has weather advice region",()=>has(index,/\bid="weatherAdvice"/));
 check("28 main page has forecast simulation controls",()=>has(index,/\bid="weatherPlay"/));
@@ -111,7 +111,7 @@ check("85 package declares Capacitor CLI",()=>assert.ok(pkg.devDependencies["@ca
 check("86 package has a private project flag",()=>assert.equal(pkg.private,true));
 check("87 Capacitor config uses FPI Android package ID",()=>assert.equal(JSON.parse(read("capacitor.config.json")).appId,"bw.co.farmersprideinternational.app"));
 check("88 Capacitor config uses generated www web directory",()=>assert.equal(JSON.parse(read("capacitor.config.json")).webDir,"www"));
-check("89 web build script includes admin page",()=>has(read("scripts/build-web.js"),/"admin\.html"/));
+check("89 customer web build excludes admin page",()=>lacks(read("scripts/build-web.js"),/"admin\.html"/));
 check("90 web build script includes main app page",()=>has(read("scripts/build-web.js"),/"index\.html"/));
 check("91 web build script fails for missing required assets",()=>has(read("scripts/build-web.js"),/Required web asset is missing/));
 check("92 main page inline JavaScript parses",()=>inlineScripts(index).forEach((s,i)=>new vm.Script(s,{filename:"index-inline-"+i+".js"})));
@@ -133,5 +133,19 @@ check("107 Stage 8 admin write policies are role-restricted",()=>assert.ok(stage
 check("108 Stage 8 storage bucket restricts uploads to admins",()=>assert.ok(stage8.includes("create policy \"admins upload FPI product photos\"")&&stage8.includes("bucket_id='fpi-products' and public.fpi_has_role('admin')")));
 check("109 standalone privacy policy has a public title and contact",()=>assert.ok(privacy.includes("<title>Privacy Policy")&&privacy.includes("lebanggagoope@gmail.com")));
 check("110 web build and service worker include the privacy policy",()=>assert.ok(read("scripts/build-web.js").includes("privacy.html")&&sw.includes("privacy.html")));
+check("111 customer app contains no Admin shortcut or portal link",()=>{lacks(index,/openAdmin|admin\.html|>Admin</i);});
+check("112 weather requests only the selected Botswana area",()=>{has(index,/const place=FPI_WEATHER_PLACES\.find/);lacks(index,/Neighbouring-country weather points/);});
+check("113 weather forecast requests ten days",()=>has(index,/forecast_days=10/));
+check("114 weather requests have a bounded timeout",()=>has(index,/AbortController\(\)[\s\S]*controller\.abort\(\),12000/));
+check("115 weather handles incomplete and failed selected-area data",()=>has(index,/incomplete forecast data[\s\S]*temporarily unavailable/));
+
+check("116 customer navigation matches the FPI customer mockup",()=>{const nav=index.slice(index.indexOf('<nav aria-label="Customer navigation">'),index.indexOf("</nav>",index.indexOf('<nav aria-label="Customer navigation">')));for(const item of ['href="#home"','href="#shop"','href="#learn"','href="#farmers"','href="#account"'])assert.ok(nav.includes(item));assert.ok(nav.indexOf('href="#home"')<nav.indexOf('href="#shop"')&&nav.indexOf('href="#shop"')<nav.indexOf('href="#learn"')&&nav.indexOf('href="#learn"')<nav.indexOf('href="#farmers"')&&nav.indexOf('href="#farmers"')<nav.indexOf('href="#account"'));});
+check("117 customer farmer registration form uses the farmers table",()=>{has(index,/id="farmerRegistrationForm"/);has(index,/from\("farmers"\)\.insert\(payload\)/);});
+check("118 customer account creation requests email confirmation redirect",()=>{has(index,/emailRedirectTo:fpiRedirectTo\(\)/);has(index,/data:\{full_name:name\}/);});
+check("119 customer account signup checks password confirmation and consent",()=>{has(index,/password!==confirm/);has(index,/accountPrivacyConsent/);});
+check("121 customer confirmation and recovery redirects use the official FPI HTTPS site",()=>{assert.ok(index.includes('return "https://www.farmersprideinternational.org/"'));assert.ok(!index.includes("localhost:3000"));});
+check("120 weather and workshops remain reachable from customer home",()=>{has(index,/href="#weather"/);has(index,/href="#workshops"/);has(index,/href="#help"/);});
+
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
+
