@@ -142,8 +142,3 @@ check("115 weather handles incomplete and failed selected-area data",()=>has(ind
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
 
-check("111 customer app contains no Admin shortcut or portal link",()=>{lacks(index,/openAdmin|admin\\.html|>Admin</i);});
-check("112 weather requests only the selected Botswana area",()=>{has(index,/const place=FPI_WEATHER_PLACES\\.find/);lacks(index,/Neighbouring-country weather points/);});
-check("113 weather forecast requests ten days",()=>has(index,/forecast_days=10/));
-check("114 weather requests have a bounded timeout",()=>has(index,/AbortController\\(\\)[\\s\\S]*controller\\.abort\\(\\),12000/));
-check("115 weather handles incomplete and failed selected-area data",()=>has(index,/incomplete forecast data[\\s\\S]*temporarily unavailable/));
