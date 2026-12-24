@@ -139,6 +139,12 @@ check("113 weather forecast requests ten days",()=>has(index,/forecast_days=10/)
 check("114 weather requests have a bounded timeout",()=>has(index,/AbortController\(\)[\s\S]*controller\.abort\(\),12000/));
 check("115 weather handles incomplete and failed selected-area data",()=>has(index,/incomplete forecast data[\s\S]*temporarily unavailable/));
 
+check("116 customer navigation matches the FPI customer mockup",()=>{has(index,/<nav aria-label="Customer navigation">[\\s\\S]*#home[\\s\\S]*#shop[\\s\\S]*#learn[\\s\\S]*#farmers[\\s\\S]*#account/);});
+check("117 customer farmer registration form uses the farmers table",()=>{has(index,/id="farmerRegistrationForm"/);has(index,/from\("farmers"\)\.insert\(payload\)/);});
+check("118 customer account creation requests email confirmation redirect",()=>{has(index,/emailRedirectTo:fpiRedirectTo\(\)/);has(index,/data:\{full_name:name\}/);});
+check("119 customer account signup checks password confirmation and consent",()=>{has(index,/password!==confirm/);has(index,/accountPrivacyConsent/);});
+check("120 weather and workshops remain reachable from customer home",()=>{has(index,/href="#weather"/);has(index,/href="#workshops"/);has(index,/href="#help"/);});
+
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
 
