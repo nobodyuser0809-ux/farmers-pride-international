@@ -15,6 +15,8 @@ assert.match(html,/id="ordersTab"/);
 assert.match(html,/r\.kind==="product"&&r\.extra&&r\.extra\.order_reference/);
 assert.match(html,/fpi_update_order_management/);
 assert.match(html,/fpi_get_order_admin_notes/);
+assert.match(html,/channel\("fpi-admin-live-records"\)/);
+assert.match(html,/postgres_changes/);
 assert.match(html,/window\.fpiOrderNotes/);
 assert.match(html,/orderField\("payment_stage"/);
 assert.match(html,/orderField\("delivery_stage"/);
