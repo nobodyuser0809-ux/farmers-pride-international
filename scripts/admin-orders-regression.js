@@ -14,6 +14,8 @@ assert.equal(cell("Farmer's Pride"),"\"Farmer's Pride\"");
 assert.match(html,/id="ordersTab"/);
 assert.match(html,/r\.kind==="product"&&r\.extra&&r\.extra\.order_reference/);
 assert.match(html,/fpi_update_order_management/);
+assert.match(html,/fpi_get_order_admin_notes/);
+assert.match(html,/window\.fpiOrderNotes/);
 assert.match(html,/data-order-field="payment_stage"/);
 assert.match(html,/data-order-field="delivery_stage"/);
 assert.match(html,/data-order-field="tracking_reference"/);
