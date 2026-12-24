@@ -133,6 +133,12 @@ check("107 Stage 8 admin write policies are role-restricted",()=>assert.ok(stage
 check("108 Stage 8 storage bucket restricts uploads to admins",()=>assert.ok(stage8.includes("create policy \"admins upload FPI product photos\"")&&stage8.includes("bucket_id='fpi-products' and public.fpi_has_role('admin')")));
 check("109 standalone privacy policy has a public title and contact",()=>assert.ok(privacy.includes("<title>Privacy Policy")&&privacy.includes("lebanggagoope@gmail.com")));
 check("110 web build and service worker include the privacy policy",()=>assert.ok(read("scripts/build-web.js").includes("privacy.html")&&sw.includes("privacy.html")));
+check("111 customer app contains no Admin shortcut or portal link",()=>{lacks(index,/openAdmin|admin\.html|>Admin</i);});
+check("112 weather requests only the selected Botswana area",()=>{has(index,/const place=FPI_WEATHER_PLACES\.find/);lacks(index,/Neighbouring-country weather points/);});
+check("113 weather forecast requests ten days",()=>has(index,/forecast_days=10/));
+check("114 weather requests have a bounded timeout",()=>has(index,/AbortController\(\)[\s\S]*controller\.abort\(\),12000/));
+check("115 weather handles incomplete and failed selected-area data",()=>has(index,/incomplete forecast data[\s\S]*temporarily unavailable/));
+
 process.stdout.write("\nFPI static quality checks: "+passed+" passed, "+failed+" failed ("+(passed+failed)+" total).\n");
 if(failed) process.exitCode=1;
 
