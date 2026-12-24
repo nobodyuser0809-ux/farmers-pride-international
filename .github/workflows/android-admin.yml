@@ -1,0 +1,107 @@
+name: Build FPI Admin Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'admin.html'
+      - 'config.js'
+      - 'capacitor.admin.config.json'
+      - '.github/workflows/android-admin.yml'
+      - 'package-lock.json'
+      - 'package.json'
+      - 'scripts/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build-admin-android:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out FPI source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Fetch official FPI logo
+        run: curl -fL --retry 3 --retry-delay 2 "https://static.wixstatic.com/media/b71d1d_b8b6005429be4456a02662c359795a70~mv2.png/v1/fill/w_980%2Ch_821%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_auto/FPI%20LOGO%202027.png" -o fpi-logo.png
+
+      - name: Prepare standalone Admin web app
+        run: |
+          mkdir -p admin-www
+          cp admin.html admin-www/index.html
+          cp config.js admin-www/config.js
+          cp icon.svg admin-www/icon.svg
+          cp fpi-logo.png admin-www/fpi-logo.png
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "bw.co.farmersprideinternational.admin",
+            "appName": "FPI Admin",
+            "webDir": "admin-www",
+            "bundledWebRuntime": false
+          }
+          EOF
+          test -s admin-www/index.html
+          test -s admin-www/config.js
+
+      - name: Run Admin regression checks
+        run: npm run test:admin
+
+      - name: Generate standalone Admin Android project
+        run: npx cap add android
+
+      - name: Sync Admin assets
+        run: npx cap sync android
+
+      - name: Apply official FPI launcher icon
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y imagemagick
+          RES=android/app/src/main/res
+          rm -rf "$RES/mipmap-anydpi-v26"
+          for spec in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            density="${spec%%:*}"
+            pixels="${spec##*:}"
+            mkdir -p "$RES/mipmap-$density"
+            convert fpi-logo.png -thumbnail "${pixels}x${pixels}" -background white -gravity center -extent "${pixels}x${pixels}" "$RES/mipmap-$density/ic_launcher.png"
+            cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
+          done
+
+      - name: Build Admin debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon clean assembleDebug
+
+      - name: Verify Admin APK identity
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee admin-apk-metadata.txt
+          grep -q "package: name='bw.co.farmersprideinternational.admin'" admin-apk-metadata.txt
+
+      - name: Upload FPI Admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FPI-Admin-Android-debug
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            admin-apk-metadata.txt
+          if-no-files-found: error
+          retention-days: 14
