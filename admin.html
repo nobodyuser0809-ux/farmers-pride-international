@@ -95,7 +95,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const cfg=window.FPI_CONFIG||{};
-let client=null, currentUser=null, currentRole=null, enteringUserId=null, section="farmers", records=[];
+let client=null, currentUser=null, currentRole=null, enteringUserId=null, section="farmers", records=[], adminRealtimeChannel=null;
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const statusOptions=s=>["new","contacted","closed"].map(x=>'<option value="'+x+'" '+(s===x?'selected':'')+'>'+x+'</option>').join("");
 const ORDER_STAGES=[["new","New order"],["processing","Processing"],["payment_verification","Payment verification"],["confirmed","Confirmed"],["ready_for_dispatch","Ready for dispatch"],["dispatched","Dispatched"],["delivered","Delivered"],["cancelled","Cancelled"]];
@@ -173,7 +173,7 @@ async function enter(user){
   currentUser=user;
   $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");
   $("identity").textContent=user.email||"Signed in";$("role").textContent=currentRole.toUpperCase()+" ACCESS";
-  await loadAll();await loadPaymentSettings();await studioRefresh();
+  await loadAll();watchAdminRecords();await loadPaymentSettings();await studioRefresh();
  }catch(err){
   console.error("FPI admin access check failed",err);
   currentUser=null;currentRole=null;
@@ -183,7 +183,8 @@ async function enter(user){
 }
 function showRecovery(){ $("login").classList.add("hidden");$("dashboard").classList.add("hidden");$("recovery").classList.remove("hidden");$("logout").classList.add("hidden"); }
 function leave(){
- currentUser=null;currentRole=null;enteringUserId=null;records=[];window.fpiData=null;
+ if(adminRealtimeChannel&&client){void client.removeChannel(adminRealtimeChannel);adminRealtimeChannel=null;}
+ currentUser=null;currentRole=null;enteringUserId=null;records=[];window.fpiData=null;window.fpiOrderNotes={};
  $("dashboard").classList.add("hidden");$("recovery").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");
 }
 
@@ -227,6 +228,15 @@ async function loadAll(){
   console.error("FPI admin data load failed",err);
   message("tableMsg","Could not load records. Check your connection and staff permissions, then refresh.","error");
  }
+}
+function watchAdminRecords(){
+ if(adminRealtimeChannel)void client.removeChannel(adminRealtimeChannel);
+ adminRealtimeChannel=client.channel("fpi-admin-live-records")
+  .on("postgres_changes",{event:"*",schema:"public",table:"enquiries"},()=>{void loadAll();})
+  .on("postgres_changes",{event:"*",schema:"public",table:"farmers"},()=>{void loadAll();})
+  .subscribe(status=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")message("tableMsg","Live updates are temporarily unavailable. Use Refresh to reload records.","error");
+  });
 }
 function render(){
  const source=window.fpiData||{};
